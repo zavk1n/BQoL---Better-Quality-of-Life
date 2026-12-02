@@ -2,6 +2,8 @@ package com.zavk1n.bqol.client.screen;
 
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.features.BetterAntiInvisible;
+import com.zavk1n.bqol.features.chat.BetterChat;
+import com.zavk1n.bqol.features.clicker.BetterClicker;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.utils.binds.FeatureKeybindManager;
 import com.zavk1n.bqol.client.screen.featurescreen.*;
@@ -152,16 +154,15 @@ public class BQoLConfigScreen extends MainConfigScreen {
         rebuildUI();
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"),
-                    button -> {
-                        config.save();
-                        if (client != null) {
-                            client.setScreen(parent);
-                        }
-                    }
-                )
+                button -> {
+                config.save();
+
+                if (client != null) {
+                    client.setScreen(parent);
+                }
+                })
                 .dimensions(width / 2 - 50, height - 40, 100, 25)
-                .build()
-        );
+                .build());
 
     }
 
@@ -204,6 +205,17 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 getTextColumnX(),
                 PANEL_START_Y,
                 true
+            )
+        );
+
+        featurePanels.add(new FeaturePanel(
+                "Better Clicker",
+                "Improvements to action macros.",
+                "better_clicker",
+                config.isBetterClickerEnabled(),
+                getTextColumnX(),
+                PANEL_START_Y,
+                false
             )
         );
 
@@ -311,6 +323,17 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "Customize your nickname.",
                 "better_prefixes",
                 config.isBetterPrefixesEnabled(),
+                getTextColumnX(),
+                PANEL_START_Y,
+                true
+            )
+        );
+
+        featurePanels.add(new FeaturePanel(
+                "Better Durability",
+                "Now you can track enemy armor.",
+                "better_durability",
+                config.isBetterDurabilityEnabled(),
                 getTextColumnX(),
                 PANEL_START_Y,
                 true
@@ -451,7 +474,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
 
         featurePanels.add(new FeaturePanel(
                 "Better Mine",
-                "A smart assistant for auto-mines on servers.",
+                "Smart assistant for auto-mines on servers.",
                 "better_mine",
                 config.isBetterMineEnabled(),
                 getTextColumnX(),
@@ -614,6 +637,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
             case "better_tnt" -> client.setScreen(new TNTConfigScreen(this));
             case "better_chat" -> client.setScreen(new ChatConfigScreen(this));
             case "better_prefixes" -> client.setScreen(new PrefixesConfigScreen(this));
+            case "better_durability" -> client.setScreen(new DurabilityConfigScreen(this));
             case "better_hit_color" -> client.setScreen(new HitColorConfigScreen(this));
             case "better_hitboxes" -> client.setScreen(new HitboxesConfigScreen(this));
             case "better_sky" -> client.setScreen(new SkyConfigScreen(this));
@@ -635,6 +659,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
 
             case "better_movement" -> "better_movement";
             case "better_interact" -> "better_interact";
+            case "better_clicker" -> "better_clicker";
             case "better_gamma" -> "better_gamma";
             case "better_hurt_cam" -> "better_hurt_cam";
             case "better_third_person" -> "better_third_person";
@@ -645,6 +670,9 @@ public class BQoLConfigScreen extends MainConfigScreen {
             case "better_chat" -> "better_chat";
             case "better_zoom" -> "better_zoom";
             case "better_prefixes" -> "better_prefixes";
+            case "better_durability" -> "better_durability";
+            case "better_hit_color" -> "better_hit_color";
+            case "better_hitboxes" -> "better_hitboxes";
             case "better_sky" -> "better_sky";
             case "better_particles" -> "better_particles";
             case "better_fog" -> "better_fog";
@@ -716,6 +744,12 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 BetterInteract.setEnabled(panel.enabled);
             }
 
+            case "better_clicker" -> {
+                panel.enabled = !panel.enabled;
+                config.setBetterClickerEnabled(panel.enabled);
+                BetterClicker.setEnabled(panel.enabled);
+            }
+
             case "better_gamma" -> {
                 panel.enabled = !panel.enabled;
                 config.setBetterGammaEnabled(panel.enabled);
@@ -774,6 +808,12 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 panel.enabled = !panel.enabled;
                 config.setBetterPrefixesEnabled(panel.enabled);
                 BetterPrefixes.setEnabled(panel.enabled);
+            }
+
+            case "better_durability" -> {
+                panel.enabled = !panel.enabled;
+                config.setBetterDurabilityEnabled(panel.enabled);
+                BetterDurability.setEnabled(panel.enabled);
             }
 
             case "better_hit_color" -> {

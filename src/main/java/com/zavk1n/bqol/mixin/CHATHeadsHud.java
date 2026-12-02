@@ -1,7 +1,8 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.BetterChat;
+import com.zavk1n.bqol.features.chat.BetterChat;
 
+import com.zavk1n.bqol.features.chat.modes.Heads;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.OrderedText;
 
@@ -39,7 +40,7 @@ public abstract class CHATHeadsHud {
             return true;
         });
 
-        bqol$headRendered = BetterChat.renderHeadForMessage(context, 4, y - 1, builder.toString(), opacity);
+        bqol$headRendered = Heads.renderHeadForMessage(context, 4, y - 1, builder.toString(), opacity);
     }
 
     @ModifyArg(

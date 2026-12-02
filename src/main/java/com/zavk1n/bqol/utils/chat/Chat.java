@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.StringRange;
 
 import com.zavk1n.bqol.features.mine.funtime.FunTimeProcess;
 import com.zavk1n.bqol.features.mine.holyworld.HolyWorldProcess;
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -17,7 +18,6 @@ import java.util.Locale;
 
 @Environment(EnvType.CLIENT)
 public final class Chat {
-
     private Chat() {}
 
     public static MinecraftClient mc() {
@@ -39,8 +39,13 @@ public final class Chat {
         ".an",
         ".rct",
         ".minehelper",
-        ".totemcounter"
+        ".totemcounter",
+        ".clicker"
     );
+
+    public static List<String> clickerModes() {
+        return List.of("LMB", "RMB", "eat", "drink", "jump", "stop");
+    }
 
     private static final int PREFIX_COLOR = 0xA099FF;
 
@@ -134,6 +139,22 @@ public final class Chat {
             }
         }
 
+        if (typed.startsWith(".clicker ")) {
+            String[] parts = typed.split(" ", -1);
+
+            if (parts.length == 2) {
+                String argument = parts[1];
+
+                return clickerModes().stream()
+                    .filter(suggestion -> suggestion.toLowerCase(Locale.ROOT).startsWith(argument) && !suggestion.equalsIgnoreCase(argument))
+                    .toList();
+            }
+
+            if (parts.length == 3) {
+                return List.of();
+            }
+        }
+
         return List.of();
     }
 
@@ -160,6 +181,11 @@ public final class Chat {
             return StringRange.between(start, input.length());
         }
 
+        if (typed.startsWith(".clicker ")) {
+            int start = input.lastIndexOf(' ') + 1;
+            return StringRange.between(start, input.length());
+        }
+
         if (typed.startsWith(".")) {
             return StringRange.between(1, input.length());
         }
@@ -182,7 +208,7 @@ public final class Chat {
     }
 
     private boolean handleMineHelperCommand(String[] args) {
-        if (isFunTime()) {
+        if (ServerChecker.isFunTime()) {
             if (args.length != 2) {
                 Chat.info(mc(), Text.literal("Использование: .minehelper <default>").styled(style -> style.withColor(messageColor())));
                 return false;
@@ -201,7 +227,7 @@ public final class Chat {
             return false;
         }
 
-        if (isHolyWorld()) {
+        if (ServerChecker.isHolyWorld()) {
             if (args.length != 2) {
                 Chat.info(mc(), Text.literal("Использование: .minehelper <default/nether>").styled(style -> style.withColor(messageColor())));
                 return false;
@@ -225,50 +251,14 @@ public final class Chat {
     }
 
     public static List<String> minehelperModes() {
-        if (isHolyWorld()) {
+        if (ServerChecker.isHolyWorld()) {
             return List.of("default", "nether");
         }
 
-        if (isFunTime()) {
+        if (ServerChecker.isFunTime()) {
             return List.of("default");
         }
 
         return List.of("default");
-    }
-
-    public static boolean isHolyWorld() {
-        MinecraftClient client = mc();
-
-        if (client == null) {
-            return false;
-        }
-
-        ServerInfo server = client.getCurrentServerEntry();
-
-        if (server == null || server.address == null) {
-            return false;
-        }
-
-        return server.address
-            .toLowerCase(Locale.ROOT)
-            .contains("holyworld");
-    }
-
-    public static boolean isFunTime() {
-        MinecraftClient client = mc();
-
-        if (client == null) {
-            return false;
-        }
-
-        ServerInfo server = client.getCurrentServerEntry();
-
-        if (server == null || server.address == null) {
-            return false;
-        }
-
-        return server.address
-            .toLowerCase(Locale.ROOT)
-            .contains("funtime");
     }
 }

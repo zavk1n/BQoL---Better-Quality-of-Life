@@ -186,6 +186,10 @@ public final class NotificationManager {
         showFeatureNotification("Better Prefixes", enabled);
     }
 
+    public static void showBetterDurabilityNotification(boolean enabled) {
+        showFeatureNotification("Better Durability", enabled);
+    }
+
     public static void showBetterHitColorNotification(boolean enabled) {
         showFeatureNotification("Better Hit Color", enabled);
     }

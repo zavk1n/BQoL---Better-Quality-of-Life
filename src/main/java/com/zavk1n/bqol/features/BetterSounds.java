@@ -3,6 +3,8 @@ package com.zavk1n.bqol.features;
 import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
+import net.minecraft.entity.ai.brain.task.GoAroundTask;
+import net.minecraft.entity.passive.GoatBrain;
 
 import java.util.EnumSet;
 import java.util.Locale;
@@ -49,7 +51,12 @@ public class BetterSounds {
         FIREWORKS(config -> config.isBetterSoundsFireworks()),
         ENDERMAN(config -> config.isBetterSoundsEnderman()),
         BLAZE(config -> config.isBetterSoundsBlaze()),
-        BEE(config -> config.isBetterSoundsBee());
+        BEE(config -> config.isBetterSoundsBee()),
+        GOAT(config -> config.isBetterSoundsGoat()),
+        DOORS(config -> config.isBetterSoundsDoors()),
+        WITHER(config -> config.isBetterSoundsWither()),
+        SILVERFISH(config -> config.isBetterSoundsSilverfish());
+
 
         private final Predicate<MainConfig> enabledGetter;
         private Predicate<String> predicate;
@@ -169,6 +176,10 @@ public class BetterSounds {
         SoundCategory.ENDERMAN.setPredicate(this::isEndermanSound);
         SoundCategory.BLAZE.setPredicate(this::isBlazeSound);
         SoundCategory.BEE.setPredicate(this::isBeeSound);
+        SoundCategory.GOAT.setPredicate(this::isGoatSound);
+        SoundCategory.DOORS.setPredicate(this::isDoorsSound);
+        SoundCategory.WITHER.setPredicate(this::isWitherSound);
+        SoundCategory.SILVERFISH.setPredicate(this::isSilverfishSound);
     }
 
     public boolean shouldPlaySound(String soundPath) {
@@ -503,5 +514,24 @@ public class BetterSounds {
 
     public boolean isBeeSound(String path) {
         return path.contains("entity.bee");
+    }
+
+    public boolean isGoatSound(String path) {
+        return path.contains("entity.goat.") ||
+            path.contains("item.goat_horn.");
+    }
+
+    public boolean isDoorsSound(String path) {
+        return path.contains("block.wooden_door.") ||
+            path.contains("block.iron_door.") ||
+            path.contains("block.copper_door.");
+    }
+
+    public boolean isSilverfishSound(String path) {
+        return path.contains("entity.silverfish.");
+    }
+
+    public boolean isWitherSound(String path) {
+        return path.contains("entity.wither.");
     }
 }

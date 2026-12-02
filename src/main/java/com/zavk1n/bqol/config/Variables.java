@@ -18,6 +18,7 @@ public class Variables {
 
     public boolean betterRCTHolyWorld = false;
     public boolean betterRCTReallyWorld = false;
+    public boolean betterRCTFillCube = false;
     public boolean betterRCTFakeTime = false;
 
     /// Better Sounds
@@ -51,6 +52,10 @@ public class Variables {
     public boolean betterSoundsEnderman = false;
     public boolean betterSoundsBlaze = false;
     public boolean betterSoundsBee = false;
+    public boolean betterSoundsGoat = false;
+    public boolean betterSoundsDoors = false;
+    public boolean betterSoundsWither = false;
+    public boolean betterSoundsSilverfish = false;
 
     public boolean betterSoundsFarm = false;
     public boolean betterSoundsMob = false;
@@ -63,6 +68,15 @@ public class Variables {
     public boolean betterInteractAutoSigns = false;
     public String betterInteractAutoSignsText = "";
     public boolean betterInteractSafeHarvest = false;
+
+    /// Better Clicker
+    public boolean betterClickerEnabled = false;
+
+    public boolean betterClickerRMB = false;
+    public boolean betterClickerLMB = false;
+    public boolean betterClickerEat = false;
+    public boolean betterClickerDrink = false;
+    public boolean betterClickerJump = false;
 
     /// Better Gamma
     public boolean betterGammaEnabled = false;
@@ -92,6 +106,10 @@ public class Variables {
     public boolean betterChatHeads = false;
     public boolean betterChatPing = false;
     public boolean betterChatTransliteration = false;
+    public boolean betterChatCopyingMessages = false;
+    public boolean betterChatTimestamps = false;
+    public boolean betterChatAntiDirect = false;
+
     public boolean betterChatKillMessage = false;
     public String betterChatKillMessageText = "";
 
@@ -136,6 +154,12 @@ public class Variables {
     public boolean betterPrefixesLightning = false;
     public int betterPrefixesLightningColorRgb = 0xFFFF00;
 
+    /// Better Durability
+    public boolean betterDurabilityEnabled = false;
+
+    public boolean betterDurabilityArmor = false;
+    public boolean betterDurabilityTool = false;
+
     /// Better Hit Color
     public boolean betterHitColorEnabled = false;
 
@@ -153,6 +177,7 @@ public class Variables {
 
     public boolean betterHologramsVisibleArmorStand = false;
     public boolean betterHologramsAntiHolograms = false;
+    public boolean betterHologramsRaycasting = false;
 
     /// Better Totems
     public boolean betterTotemsEnabled = false;

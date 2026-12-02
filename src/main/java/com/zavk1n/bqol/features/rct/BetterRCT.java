@@ -2,7 +2,6 @@ package com.zavk1n.bqol.features.rct;
 
 import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.config.MainConfig;
-import com.zavk1n.bqol.features.spheres.BetterSpheres;
 import com.zavk1n.bqol.mixin.ACCESSORBossHealthOverlay;
 import com.zavk1n.bqol.utils.chat.Chat;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
@@ -10,6 +9,8 @@ import com.zavk1n.bqol.utils.liteapi.restapi.HWServers;
 import com.zavk1n.bqol.features.rct.faketime.FakeTimeProcess;
 import com.zavk1n.bqol.features.rct.holyworld.HolyWorldProcess;
 import com.zavk1n.bqol.features.rct.reallyworld.ReallyWorldProcess;
+import com.zavk1n.bqol.features.rct.fillcube.FillCubeProcess;
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.hud.ClientBossBar;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.network.ServerInfo;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.component.DataComponentTypes;
@@ -46,6 +46,7 @@ public class BetterRCT {
     private BetterRCT() {
         this.holyWorldController = new HolyWorldProcess();
         this.reallyWorldController = new ReallyWorldProcess();
+        this.fillCubeController = new FillCubeProcess();
         this.fakeTimeController = new FakeTimeProcess();
     }
 
@@ -58,21 +59,13 @@ public class BetterRCT {
         boolean main;
         boolean holyworld;
         boolean reallyworld;
+        boolean fillcube;
         boolean faketime;
     }
 
-    private enum ServerType {
-        OTHER,
-        HOLYWORLD,
-        REALLYWORLD,
-        FAKETIME
-    }
-
-    private ServerType cachedServerType = ServerType.OTHER;
-    private String cachedServerAddress;
-
     private final HolyWorldProcess holyWorldController;
     private final ReallyWorldProcess reallyWorldController;
+    private final FillCubeProcess fillCubeController;
     private final FakeTimeProcess fakeTimeController;
 
     private String currentNumber;
@@ -84,6 +77,7 @@ public class BetterRCT {
     private static final String[] COMMANDS = {".rct", ".an"};
 
     private static final int MAX_REALLYWORLD_ANARCHIES = 88;
+    private static final int MAX_FILLCUBE_ANARCHIES = 4;
     private static final int MAX_FAKETIME_ANARCHIES = 3;
 
     private static final int INVENTORY_SLOTS = 36;
@@ -147,6 +141,16 @@ public class BetterRCT {
         }
     }
 
+    public static boolean isFillCubeRCTEnabled() {
+        return instance != null && instance.isFillCubeRCTEnabledInternal();
+    }
+
+    public static void setFillCubeRCTEnabled(boolean enabled) {
+        if (instance != null) {
+            instance.setFillCubeRCTEnabledInternal(enabled);
+        }
+    }
+
     public static boolean isFakeTimeRCTEnabled() {
         return instance != null && instance.isFakeTimeRCTEnabledInternal();
     }
@@ -165,6 +169,7 @@ public class BetterRCT {
         blocked.main = LiteApiManager.isFeatureBlocked("better_rct");
         blocked.holyworld = LiteApiManager.isFeatureBlocked("better_rct_holyworld");
         blocked.reallyworld = LiteApiManager.isFeatureBlocked("better_rct_reallyworld");
+        blocked.fillcube = LiteApiManager.isFeatureBlocked("better_rct_fillcube");
         blocked.faketime = LiteApiManager.isFeatureBlocked("better_rct_faketime");
     }
 
@@ -182,7 +187,7 @@ public class BetterRCT {
         return isEnabledInternal()
             && config.isBetterRCTHolyWorld()
             && !blocked.holyworld
-            && isHolyWorld();
+            && ServerChecker.isHolyWorld();
     }
 
     private void setHolyWorldRCTEnabledInternal(boolean enabled) {
@@ -193,18 +198,29 @@ public class BetterRCT {
         return isEnabledInternal()
             && config.isBetterRCTReallyWorld()
             && !blocked.reallyworld
-            && isReallyWorld();
+            && ServerChecker.isReallyWorld();
     }
 
     private void setReallyWorldRCTEnabledInternal(boolean enabled) {
         config.setBetterRCTReallyWorld(enabled);
     }
 
+    private boolean isFillCubeRCTEnabledInternal() {
+        return isEnabledInternal()
+            && config.isBetterRCTFillCube()
+            && !blocked.fillcube
+            && ServerChecker.isFillCube();
+    }
+
+    private void setFillCubeRCTEnabledInternal(boolean enabled) {
+        config.setBetterRCTFillCube(enabled);
+    }
+
     private boolean isFakeTimeRCTEnabledInternal() {
         return isEnabledInternal()
             && config.isBetterRCTFakeTime()
             && !blocked.faketime
-            && isFakeTime();
+            && ServerChecker.isFakeTime();
     }
 
     private void setFakeTimeRCTEnabledInternal(boolean enabled) {
@@ -216,13 +232,14 @@ public class BetterRCT {
             return;
         }
 
-        updateServerType();
+        ServerChecker.updateServerType();
 
         boolean holyWorld = isHolyWorldRCTEnabledInternal();
         boolean reallyWorld = isReallyWorldRCTEnabledInternal();
+        boolean filCube = isFillCubeRCTEnabledInternal();
         boolean fakeTime = isFakeTimeRCTEnabledInternal();
 
-        if (!holyWorld && !reallyWorld && !fakeTime) {
+        if (!holyWorld && !reallyWorld && !filCube && !fakeTime) {
             return;
         }
 
@@ -240,6 +257,10 @@ public class BetterRCT {
             reallyWorldController.tick(mc);
         }
 
+        if (filCube) {
+            fillCubeController.tick(mc);
+        }
+
         if (fakeTime) {
             fakeTimeController.tick(mc);
         }
@@ -248,6 +269,7 @@ public class BetterRCT {
     public boolean onChat(String message) {
         if (!isHolyWorldRCTEnabledInternal()
             && !isReallyWorldRCTEnabledInternal()
+            && !isFillCubeRCTEnabledInternal()
             && !isFakeTimeRCTEnabledInternal()) {
             return true;
         }
@@ -258,6 +280,7 @@ public class BetterRCT {
     public boolean onCommand(String command) {
         if (!isHolyWorldRCTEnabledInternal()
             && !isReallyWorldRCTEnabledInternal()
+            && !isFillCubeRCTEnabledInternal()
             && !isFakeTimeRCTEnabledInternal()) {
             return true;
         }
@@ -282,6 +305,7 @@ public class BetterRCT {
         if (argument.equalsIgnoreCase("stop")) {
             holyWorldController.stop();
             reallyWorldController.stop();
+            fillCubeController.stop();
             fakeTimeController.stop();
 
             return false;
@@ -293,6 +317,10 @@ public class BetterRCT {
 
         if (isReallyWorldRCTEnabledInternal()) {
             return handleReallyWorldCommand(argument);
+        }
+
+        if (isFillCubeRCTEnabledInternal()) {
+            return handleFillCubeCommand(argument);
         }
 
         if (isFakeTimeRCTEnabledInternal()) {
@@ -332,6 +360,23 @@ public class BetterRCT {
         }
 
         reallyWorldController.start(number);
+
+        return false;
+    }
+
+    private boolean handleFillCubeCommand(String argument) {
+        String number = requestedFillCubeNumber(argument);
+
+        if (number == null) {
+            sendFillCubeNumberError(argument);
+            return false;
+        }
+
+        if (!confirmedDuringPvp()) {
+            return false;
+        }
+
+        fillCubeController.start(number);
 
         return false;
     }
@@ -455,6 +500,48 @@ public class BetterRCT {
         }
     }
 
+    private static boolean isValidFillCubeNumber(String number) {
+        if (number == null) {
+            return false;
+        }
+
+        try {
+            int value = Integer.parseInt(number);
+
+            return value >= 1 && value <= MAX_FILLCUBE_ANARCHIES;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private String requestedFillCubeNumber(String argument) {
+        if (argument.isEmpty()) {
+            if (isValidFillCubeNumber(currentNumber)) {
+                return currentNumber;
+            }
+
+            String lastNumber = fillCubeController.lastNumber;
+
+            return isValidFillCubeNumber(lastNumber) ? lastNumber : null;
+        }
+
+        if (!argument.matches("-?\\d+")) {
+            return null;
+        }
+
+        try {
+            int number = Integer.parseInt(argument);
+
+            if (number < 1 || number > MAX_FILLCUBE_ANARCHIES) {
+                return null;
+            }
+
+            return Integer.toString(number);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private static boolean isValidFakeTimeNumber(String number) {
         if (number == null) {
             return false;
@@ -552,6 +639,25 @@ public class BetterRCT {
             int value = Integer.parseInt(argument);
 
             if (value >= 89) {
+                Chat.send(mc(), Chat.unknownRoute());
+            } else {
+                Chat.send(mc(), Chat.invalidNumber());
+            }
+        } catch (NumberFormatException e) {
+            Chat.send(mc(), Chat.invalidNumber());
+        }
+    }
+
+    private void sendFillCubeNumberError(String argument) {
+        if (argument.isEmpty()) {
+            Chat.send(mc(), Chat.invalidNumber());
+            return;
+        }
+
+        try {
+            int value = Integer.parseInt(argument);
+
+            if (value >= 5) {
                 Chat.send(mc(), Chat.unknownRoute());
             } else {
                 Chat.send(mc(), Chat.invalidNumber());
@@ -874,48 +980,5 @@ public class BetterRCT {
 
     public boolean isOnServer(String number) {
         return number != null && number.equals(currentNumber);
-    }
-
-    private void updateServerType() {
-        MinecraftClient client = mc();
-        ServerInfo server = client.getCurrentServerEntry();
-
-        String address = server != null ? server.address : null;
-
-        if (Objects.equals(cachedServerAddress, address)) {
-            return;
-        }
-
-        cachedServerAddress = address;
-
-        if (address == null || address.isEmpty()) {
-            cachedServerType = ServerType.OTHER;
-            return;
-        }
-
-        String normalized = address.toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("holyworld")) {
-            cachedServerType = ServerType.HOLYWORLD;
-        } else if (normalized.contains("reallyworld")) {
-            cachedServerType = ServerType.REALLYWORLD;
-        } else if (normalized.contains("faketime")) {
-            cachedServerType = ServerType.FAKETIME;
-        }
-        else {
-            cachedServerType = ServerType.OTHER;
-        }
-    }
-
-    private boolean isHolyWorld() {
-        return cachedServerType == ServerType.HOLYWORLD;
-    }
-
-    private boolean isReallyWorld() {
-        return cachedServerType == ServerType.REALLYWORLD;
-    }
-
-    private boolean isFakeTime() {
-        return cachedServerType == ServerType.FAKETIME;
     }
 }

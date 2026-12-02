@@ -1,9 +1,9 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.BetterChat;
 import com.zavk1n.bqol.features.BetterHealth;
 
 import com.zavk1n.bqol.features.BetterHitCounter;
+import com.zavk1n.bqol.features.chat.modes.KillMessage;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -33,9 +33,9 @@ public class GLOBALDeathResetMixin {
 
         if (player == client.player) {
             BetterHitCounter.onDeath();
-            BetterChat.resetKillTarget();
+            KillMessage.resetKillTarget();
         } else {
-            BetterChat.onDeath(player);
+            KillMessage.onDeath(player);
         }
     }
 }

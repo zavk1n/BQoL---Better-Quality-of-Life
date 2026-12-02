@@ -3,6 +3,8 @@ package com.zavk1n.bqol.features;
 import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
+
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -20,7 +22,7 @@ public class BetterTP {
         boolean autoDeny;
     }
 
-    private static final String TP_REQUEST_MESSAGE = "Заявка будет автоматически отменена через 60 секунд.";
+    private static final String HW_TP_REQUEST_MESSAGE = "Заявка будет автоматически отменена через 60 секунд.";
 
     public static void initialize() {
         if (instance == null) {
@@ -113,14 +115,18 @@ public class BetterTP {
         );
     }
 
+    private boolean isTpRequestMessage(String content) {
+        return content.contains(HW_TP_REQUEST_MESSAGE);
+    }
+
     private void handleChatMessage(Text message) {
-        if (!isEnabledInternal() || message == null) {
+        if (ServerChecker.isHolyWorld() && !isEnabledInternal() || message == null) {
             return;
         }
 
         String content = message.getString();
 
-        if (!content.contains(TP_REQUEST_MESSAGE)) {
+        if (!isTpRequestMessage(content)) {
             return;
         }
 
@@ -143,10 +149,10 @@ public class BetterTP {
     private void sendCommand(String command) {
         MinecraftClient client = MinecraftClient.getInstance();
 
-        if (client.player == null || client.getNetworkHandler() == null) {
-            return;
+        if (ServerChecker.isHolyWorld()
+            && client.player != null
+            && client.getNetworkHandler() != null) {
+            client.getNetworkHandler().sendChatCommand(command);
         }
-
-        client.getNetworkHandler().sendChatCommand(command);
     }
 }

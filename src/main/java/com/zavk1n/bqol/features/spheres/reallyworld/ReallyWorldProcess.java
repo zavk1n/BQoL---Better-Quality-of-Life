@@ -33,11 +33,11 @@ public class ReallyWorldProcess {
     public static class NameSpec {
         public static NameSpec NONE = new NameSpec(NameSpecType.NONE, null, null, null, List.of());
 
-        public static NameSpecType type;
-        public static Integer color1;
-        public static Integer color2;
-        public static String newName;
-        public static List<NameSegment> segments;
+        public final NameSpecType type;
+        public final Integer color1;
+        public final Integer color2;
+        public final String newName;
+        public final List<NameSegment> segments;
 
         public NameSpec(NameSpecType type, Integer color1, Integer color2, String newName, List<NameSegment> segments) {
             this.type = type;
@@ -55,9 +55,9 @@ public class ReallyWorldProcess {
     }
 
     public static class TextLine {
-        public static String text;
-        public static Integer color;
-        public static boolean bold;
+        public final String text;
+        public final Integer color;
+        public final boolean bold;
 
         public TextLine(String text, Integer color, boolean bold) {
             this.text = text;
@@ -73,7 +73,7 @@ public class ReallyWorldProcess {
             return new TextLine(text, color, bold);
         }
 
-        public static Text create() {
+        public Text create() {
             MutableText result = Text.literal(text);
 
             if (color != null) {
@@ -803,36 +803,6 @@ public class ReallyWorldProcess {
                     TextLine.of("+3 Броня", GREENSTROKE, false),
                     TextLine.of("+8 Максимальное здоровье", GREENSTROKE, false),
                     TextLine.of("-1 Урон", GREENSTROKE, false)
-                )
-            ),
-            new RWSphereMatch(config::isSphereDisciplineRW, "Шар Порядка",
-                List.of(
-                    "Когда во второй руке:",
-                    "При экипировке в левой руке",
-                    "Когда в руке",
-                    "При экиперовке в левой руке:",
-                    "Когда во второcтепенной руке:",
-                    "Когда во второй руке",
-                    "Когда во второcтепенной руке",
-                    "Когда надето на голову",
-                    "Когда надето на голову:",
-                    "При нажатии SHIFT:",
-                    "Регенерация II (00:08)",
-                    "+15% Скорость",
-                    "+2 Броня",
-                    "+20 Максимальное здоровье",
-                    "+20 Макс. здоровье",
-                    "Проклятие утраты"
-                ),
-                NameSpec.color(PINK),
-                List.of(
-                    TextLine.of("Активируемые эффекты:", PINKMINIHEADER, true),
-                    TextLine.of("Регенерация 2 (00:08)", PINKSTROKE, false),
-                    TextLine.plain(""),
-                    TextLine.of("Пассивные эффекты:", PINKMINIHEADER, true),
-                    TextLine.of("+15% Скорость", PINKSTROKE, false),
-                    TextLine.of("+2 Броня", PINKSTROKE, false),
-                    TextLine.of("+20 Максимальное здоровье", PINKSTROKE, false)
                 )
             ),
 

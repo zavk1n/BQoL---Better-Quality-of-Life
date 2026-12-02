@@ -25,9 +25,10 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterRCTHolyWorld(boolean enabled) { this.betterRCTHolyWorld = enabled; save(); }
     public boolean isBetterRCTReallyWorld() { return betterRCTReallyWorld; }
     public void setBetterRCTReallyWorld(boolean enabled) { this.betterRCTReallyWorld = enabled; save(); }
+    public boolean isBetterRCTFillCube() { return betterRCTFillCube; }
+    public void setBetterRCTFillCube(boolean enabled) { this.betterRCTFillCube = enabled; save(); }
     public boolean isBetterRCTFakeTime() { return betterRCTFakeTime; }
     public void setBetterRCTFakeTime(boolean enabled) { this.betterRCTFakeTime = enabled; save(); }
-
 
     /// Better Sounds
     public boolean isBetterSoundsEnabled() { return betterSoundsEnabled; }
@@ -90,6 +91,15 @@ public abstract class GettersSettersETC extends Variables {
     public boolean isBetterSoundsBee() { return betterSoundsBee; }
     public void setBetterSoundsBee(boolean enabled) { this.betterSoundsBee = enabled; save(); }
 
+    public boolean isBetterSoundsGoat() { return betterSoundsGoat; }
+    public void setBetterSoundsGoat(boolean enabled) { this.betterSoundsGoat = enabled; save(); }
+    public boolean isBetterSoundsDoors() { return betterSoundsDoors; }
+    public void setBetterSoundsDoors(boolean enabled) { this.betterSoundsDoors = enabled; save(); }
+    public boolean isBetterSoundsWither() { return betterSoundsWither; }
+    public void setBetterSoundsWither(boolean enabled) { this.betterSoundsWither = enabled; save(); }
+    public boolean isBetterSoundsSilverfish() { return betterSoundsSilverfish; }
+    public void setBetterSoundsSilverfish(boolean enabled) { this.betterSoundsSilverfish = enabled; save(); }
+
     public boolean isBetterSoundsFarm() { return betterSoundsFarm; }
     public void setBetterSoundsFarm(boolean enabled) { this.betterSoundsFarm = enabled; save(); }
     public boolean isBetterSoundsMob() { return betterSoundsMob; }
@@ -111,6 +121,22 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterInteractAntiSigns(boolean enabled) { this.betterInteractAntiSigns = enabled; save(); }
     public boolean isBetterInteractSafeHarvest() { return betterInteractSafeHarvest; }
     public void setBetterInteractSafeHarvest(boolean enabled) { this.betterInteractSafeHarvest = enabled; save(); }
+
+    /// Better Clicker
+    public boolean isBetterClickerEnabled() { return betterClickerEnabled; }
+    public void setBetterClickerEnabled(boolean enabled) { this.betterClickerEnabled = enabled; save(); }
+
+    public boolean isBetterClickerRMB() { return betterClickerRMB; }
+    public void setBetterClickerRMB(boolean enabled) { this.betterClickerRMB = enabled; save(); }
+    public boolean isBetterClickerLMB() { return betterClickerLMB; }
+    public void setBetterClickerLMB(boolean enabled) { this.betterClickerLMB = enabled; save(); }
+    public boolean isBetterClickerEat() { return betterClickerEat; }
+    public void setBetterClickerEat(boolean enabled) { this.betterClickerEat = enabled; save(); }
+    public boolean isBetterClickerDrink() { return betterClickerDrink; }
+    public void setBetterClickerDrink(boolean enabled) { this.betterClickerDrink = enabled; save(); }
+    public boolean isBetterClickerJump() { return betterClickerJump; }
+    public void setBetterClickerJump(boolean enabled) { this.betterClickerJump = enabled; save(); }
+
 
     /// Better Gamma
     public boolean isBetterGammaEnabled() { return betterGammaEnabled; }
@@ -159,6 +185,12 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterChatTransliteration(boolean enabled) { this.betterChatTransliteration = enabled; save(); }
     public boolean isBetterChatKillMessage() { return betterChatKillMessage; }
     public void setBetterChatKillMessage(boolean enabled) { this.betterChatKillMessage = enabled; save(); }
+    public boolean isBetterChatCopyingMessages() { return betterChatCopyingMessages; }
+    public void setBetterChatCopyingMessages(boolean enabled) { this.betterChatCopyingMessages = enabled; save(); }
+    public boolean isBetterChatTimestamps() { return betterChatTimestamps; }
+    public void setBetterChatTimestamps(boolean enabled) { this.betterChatTimestamps = enabled; save(); }
+    public boolean isBetterChatAntiDirect() { return betterChatAntiDirect; }
+    public void setBetterChatAntiDirect(boolean enabled) { this.betterChatAntiDirect = enabled; save(); }
     public String getBetterChatKillMessageText() {
         return betterChatKillMessageText;
     }
@@ -204,6 +236,15 @@ public abstract class GettersSettersETC extends Variables {
     public boolean isBetterPrefixesTitle() { return betterPrefixesTitle; }
     public void setBetterPrefixesTitle(boolean enabled) { this.betterPrefixesTitle = enabled; save(); }
 
+    /// Better Durability
+    public boolean isBetterDurabilityEnabled() { return betterDurabilityEnabled; }
+    public void setBetterDurabilityEnabled(boolean enabled) { this.betterDurabilityEnabled = enabled; save(); }
+
+    public boolean isBetterDurabilityArmor() { return betterDurabilityArmor; }
+    public void setBetterDurabilityArmor(boolean enabled) { this.betterDurabilityArmor = enabled; save(); }
+    public boolean isBetterDurabilityTool() { return betterDurabilityTool; }
+    public void setBetterDurabilityTool(boolean enabled) { this.betterDurabilityTool = enabled; save(); }
+
     /// Better Hit Color
     public boolean isBetterHitColorEnabled() { return betterHitColorEnabled; }
     public void setBetterHitColorEnabled(boolean enabled) { this.betterHitColorEnabled = enabled; save(); }
@@ -225,10 +266,13 @@ public abstract class GettersSettersETC extends Variables {
     /// Better Holograms
     public boolean isBetterHologramsEnabled() { return betterHologramsEnabled; }
     public void setBetterHologramsEnabled(boolean enabled) { this.betterHologramsEnabled = enabled; save(); }
+
     public boolean isBetterHologramsVisibleArmorStand() { return betterHologramsVisibleArmorStand; }
     public void setBetterHologramsVisibleArmorStand(boolean enabled) { this.betterHologramsVisibleArmorStand = enabled; save(); }
     public boolean isBetterHologramsAntiHolograms() { return betterHologramsAntiHolograms; }
     public void setBetterHologramsAntiHolograms(boolean enabled) { this.betterHologramsAntiHolograms = enabled; save(); }
+    public boolean isBetterHologramsRaycasting() { return betterHologramsRaycasting; }
+    public void setBetterHologramsRaycasting(boolean enabled) { this.betterHologramsRaycasting = enabled; save(); }
 
     /// Better Totems
     public boolean isBetterTotemsEnabled() { return betterTotemsEnabled; }

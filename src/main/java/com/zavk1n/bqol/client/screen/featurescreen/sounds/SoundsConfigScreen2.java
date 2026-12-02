@@ -19,7 +19,8 @@ public class SoundsConfigScreen2 extends MainConfigScreen {
     private ButtonWidget previousButton;
 
     private int columnWidth, col1X, col2X, col3X;
-    private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45, COLUMN_GAP = 40, MARGIN_LEFT = 20, MARGIN_RIGHT = 20, BOTTOM_OFFSET = 40;
+    private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45, COLUMN_GAP = 40,
+        MARGIN_LEFT = 20, MARGIN_RIGHT = 20, BOTTOM_OFFSET = 40;
 
     private boolean changed = false;
 
@@ -83,18 +84,9 @@ public class SoundsConfigScreen2 extends MainConfigScreen {
 
         addDrawableChild(previousButton);
 
-        addDrawableChild(
-            ButtonWidget.builder(
-                    Text.literal("Save & Back"),
-                    button -> close()
-                )
-                .dimensions(
-                    width / 2 - 50,
-                    height - BOTTOM_OFFSET,
-                    100,
-                    BUTTON_HEIGHT
-                )
-                .build()
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> close())
+            .dimensions(width / 2 - 50, height - BOTTOM_OFFSET, 100, BUTTON_HEIGHT)
+            .build()
         );
 
         updateAllButtons();
@@ -108,12 +100,16 @@ public class SoundsConfigScreen2 extends MainConfigScreen {
         column1.add(new SoundsModeEntry("Swim Mode", "Disables swim sounds.", config::isBetterSoundsSwim, config::setBetterSoundsSwim));
         column1.add(new SoundsModeEntry("Charge Crossbow Mode", "Disables crossbow sounds.", config::isBetterSoundsChargeCrossbow, config::setBetterSoundsChargeCrossbow));
         column1.add(new SoundsModeEntry("Bee Mode", "Disables crossbow sounds.", config::isBetterSoundsBee, config::setBetterSoundsBee));
+        column1.add(new SoundsModeEntry("Wither Mode", "Disables wither sounds.", config::isBetterSoundsWither, config::setBetterSoundsWither));
 
+        column2.add(new SoundsModeEntry("Goat Modee", "Disables goats sounds.", config::isBetterSoundsGoat, config::setBetterSoundsGoat));
+        column2.add(new SoundsModeEntry("Doors Mode", "Disables doors sounds.", config::isBetterSoundsDoors, config::setBetterSoundsDoors));
         column2.add(new SoundsModeEntry("Enderman Mode", "Disables fall sounds.", config::isBetterSoundsEnderman, config::setBetterSoundsEnderman));
 
         column3.add(new SoundsModeEntry("Fall Mode", "Disables fall sounds.", config::isBetterSoundsFall, config::setBetterSoundsFall));
         column3.add(new SoundsModeEntry("Fireworks Mode", "Disables eating sounds.", config::isBetterSoundsFireworks, config::setBetterSoundsFireworks));
         column3.add(new SoundsModeEntry("Blaze Mode", "Disables crossbow sounds.", config::isBetterSoundsBlaze, config::setBetterSoundsBlaze));
+        column3.add(new SoundsModeEntry("Silverfish Mode", "Disables silverfishes sounds.", config::isBetterSoundsSilverfish, config::setBetterSoundsSilverfish));
     }
 
     private void createColumn(List<SoundsModeEntry> column, int columnX) {
@@ -122,12 +118,7 @@ public class SoundsConfigScreen2 extends MainConfigScreen {
         for (SoundsModeEntry entry : column) {
             int y = 60 + row * SPACING;
 
-            entry.button = createButton(
-                columnX + columnWidth - BUTTON_WIDTH,
-                y,
-                entry.getter,
-                entry.setter
-            );
+            entry.button = createButton(columnX + columnWidth - BUTTON_WIDTH, y, entry.getter, entry.setter);
 
             addDrawableChild(entry.button);
 

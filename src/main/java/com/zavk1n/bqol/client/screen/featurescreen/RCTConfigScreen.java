@@ -10,7 +10,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class RCTConfigScreen extends MainConfigScreen{
-    private ButtonWidget holyWorldRCTBtn, reallyWorldRCTBtn, fakeTimeRCTBtn;
+    private ButtonWidget holyWorldRCTBtn, reallyWorldRCTBtn, fillCubeRCTBtn, fakeTimeRCTBtn;
 
     private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45;
     private boolean changed = false;
@@ -35,6 +35,7 @@ public class RCTConfigScreen extends MainConfigScreen{
 
         holyWorldRCTBtn = null;
         reallyWorldRCTBtn = null;
+        fillCubeRCTBtn = null;
         fakeTimeRCTBtn = null;
 
         int rightX = width / 2 + 50;
@@ -73,6 +74,22 @@ public class RCTConfigScreen extends MainConfigScreen{
             y += SPACING;
         }
 
+        if (!LiteApiManager.isFeatureBlocked("better_rct_fillcube")) {
+            fillCubeRCTBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterRCTFillCube() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterRCTFillCube();
+                        config.setBetterRCTFillCube(state);
+                        changed = true;
+                        updateButton(fillCubeRCTBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+            addDrawableChild(fillCubeRCTBtn);
+            y += SPACING;
+        }
+
         if (!LiteApiManager.isFeatureBlocked("better_rct_faketime")) {
             fakeTimeRCTBtn = ButtonWidget.builder(
                     Text.literal(config.isBetterRCTFakeTime() ? "Enabled" : "Disabled"),
@@ -106,6 +123,10 @@ public class RCTConfigScreen extends MainConfigScreen{
             updateButton(reallyWorldRCTBtn, config.isBetterRCTReallyWorld());
         }
 
+        if (fillCubeRCTBtn != null) {
+            updateButton(fillCubeRCTBtn, config.isBetterRCTFillCube());
+        }
+
         if (fakeTimeRCTBtn != null) {
             updateButton(fakeTimeRCTBtn, config.isBetterRCTFakeTime());
         }
@@ -135,6 +156,14 @@ public class RCTConfigScreen extends MainConfigScreen{
             renderLabel(context, leftX, y, mouseX, mouseY,
                 "RCT ReallyWorld",
                 "Быстрое межсерверное перемещение на ReallyWorld."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_rct_fillcube")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "RCT FillCube",
+                "Быстрое межсерверное перемещение на FillCube."
             );
             y += SPACING;
         }

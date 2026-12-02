@@ -6,6 +6,7 @@ import com.zavk1n.bqol.features.spheres.holyworld.HolyWorldProcess;
 import com.zavk1n.bqol.features.spheres.reallyworld.ReallyWorldProcess;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
@@ -56,15 +57,6 @@ public class BetterSpheres {
     private final ReallyWorldProcess reallyWorldProcess;
 
     private boolean registered;
-
-    private enum ServerType {
-        OTHER,
-        HOLYWORLD,
-        REALLYWORLD,
-    }
-
-    private ServerType cachedServerType = ServerType.OTHER;
-    private String cachedServerAddress;
 
     private static final String DAMAGE = "Урон";
     private static final String ARMOR = "Броня";
@@ -153,11 +145,11 @@ public class BetterSpheres {
                 return;
             }
 
-            updateServerType();
+            ServerChecker.updateServerType();
 
-            switch (cachedServerType) {
-                case HOLYWORLD -> processTooltipHolyWorld(stack, lines);
-                case REALLYWORLD -> processTooltipReallyWorld(stack, lines);
+            switch (ServerChecker.cachedServerType) {
+                case ServerChecker.ServerType.HOLYWORLD -> processTooltipHolyWorld(stack, lines);
+                case ServerChecker.ServerType.REALLYWORLD -> processTooltipReallyWorld(stack, lines);
                 default -> {}
             }
         });
@@ -437,42 +429,5 @@ public class BetterSpheres {
         return (name.getStyle() != null ? name.getStyle() : Style.EMPTY)
             .withBold(true)
             .withItalic(false);
-    }
-
-    private void updateServerType() {
-        MinecraftClient client = mc();
-        ServerInfo server = client.getCurrentServerEntry();
-
-        String address = server != null ? server.address : null;
-
-        if (Objects.equals(cachedServerAddress, address)) {
-            return;
-        }
-
-        cachedServerAddress = address;
-
-        if (address == null || address.isEmpty()) {
-            cachedServerType = ServerType.OTHER;
-            return;
-        }
-
-        String normalized = address.toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("holyworld")) {
-            cachedServerType = ServerType.HOLYWORLD;
-        } else if (normalized.contains("reallyworld")) {
-            cachedServerType = ServerType.REALLYWORLD;
-        }
-        else {
-            cachedServerType = ServerType.OTHER;
-        }
-    }
-
-    private boolean isHolyWorld() {
-        return cachedServerType == ServerType.HOLYWORLD;
-    }
-
-    private boolean isReallyWorld() {
-        return cachedServerType == ServerType.REALLYWORLD;
     }
 }

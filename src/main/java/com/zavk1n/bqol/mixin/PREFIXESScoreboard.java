@@ -28,7 +28,7 @@ public abstract class PREFIXESScoreboard {
         }
 
         Text formatted = BetterPrefixes.getInstance()
-            .formatScoreboardText(decorated);
+            .formatScoreboardTextHW(decorated);
 
         if (formatted instanceof MutableText mutableText) {
             cir.setReturnValue(mutableText);

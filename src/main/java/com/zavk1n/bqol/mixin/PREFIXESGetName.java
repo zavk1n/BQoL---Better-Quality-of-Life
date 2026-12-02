@@ -24,7 +24,7 @@ public abstract class PREFIXESGetName {
         String name = entry.getProfile().name();
 
         if (prefixes.isLocalPlayerName(name)) {
-            cir.setReturnValue(prefixes.formatName(name));
+            cir.setReturnValue(prefixes.formatNameHW(name));
         }
     }
 }

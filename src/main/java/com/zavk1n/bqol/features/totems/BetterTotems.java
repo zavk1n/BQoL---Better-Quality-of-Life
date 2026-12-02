@@ -8,6 +8,7 @@ import com.zavk1n.bqol.features.totems.reallyworld.ReallyWorldProcess;
 import com.zavk1n.bqol.utils.chat.Chat;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
@@ -61,15 +62,6 @@ public final class BetterTotems {
         SEGMENTED,
         RENAME
     }
-
-    private enum ServerType {
-        OTHER,
-        HOLYWORLD,
-        REALLYWORLD
-    }
-
-    private ServerType cachedServerType = ServerType.OTHER;
-    private String cachedServerAddress;
 
     public static class NameSpec {
         static final NameSpec NONE = new NameSpec(NameSpecType.NONE, null, null, null, List.of());
@@ -264,11 +256,11 @@ public final class BetterTotems {
                 return;
             }
 
-            updateServerType();
+            ServerChecker.updateServerType();
 
-            switch (cachedServerType) {
-                case HOLYWORLD -> processTooltipHolyWorld(stack, lines);
-                case REALLYWORLD -> processTooltipReallyWorld(stack, lines);
+            switch (ServerChecker.cachedServerType) {
+                case ServerChecker.ServerType.HOLYWORLD -> processTooltipHolyWorld(stack, lines);
+                case ServerChecker.ServerType.REALLYWORLD -> processTooltipReallyWorld(stack, lines);
                 default -> {}
             }
         });
@@ -645,41 +637,5 @@ public final class BetterTotems {
         if (uuid != null) {
             pops.remove(uuid);
         }
-    }
-
-    private void updateServerType() {
-        MinecraftClient client = mc();
-        ServerInfo server = client.getCurrentServerEntry();
-
-        String address = server != null ? server.address : null;
-
-        if (Objects.equals(cachedServerAddress, address)) {
-            return;
-        }
-
-        cachedServerAddress = address;
-
-        if (address == null || address.isEmpty()) {
-            cachedServerType = ServerType.OTHER;
-            return;
-        }
-
-        String normalized = address.toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("holyworld")) {
-            cachedServerType = ServerType.HOLYWORLD;
-        } else if (normalized.contains("reallyworld")) {
-            cachedServerType = ServerType.REALLYWORLD;
-        } else {
-            cachedServerType = ServerType.OTHER;
-        }
-    }
-
-    private boolean isHolyWorld() {
-        return cachedServerType == ServerType.HOLYWORLD;
-    }
-
-    private boolean isReallyWorld() {
-        return cachedServerType == ServerType.REALLYWORLD;
     }
 }

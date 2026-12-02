@@ -15,8 +15,11 @@ public abstract class HOLOGRAMSArmorStandName {
 
     @Inject(method = "hasLabel", at = @At("HEAD"), cancellable = true)
     private void bqol$hideHologramLabel(ArmorStandEntity armorStand, double squaredDistance, CallbackInfoReturnable<Boolean> cir) {
-        if (BetterHolograms.isAntiHologramsEnabled() && BetterHolograms.isHologram(armorStand)) {
-            cir.setReturnValue(false);
+        if (BetterHolograms.isHologram(armorStand)) {
+            if (BetterHolograms.isAntiHologramsEnabled() || (BetterHolograms.isVisibleArmorStandEnabled()
+                && !BetterHolograms.canSeeHologram(armorStand))) {
+                cir.setReturnValue(false);
+            }
         }
     }
 }

@@ -24,7 +24,7 @@ public abstract class PREFIXESAddName {
         }
 
         BetterPrefixes prefixes = BetterPrefixes.getInstance();
-        Text formatted = prefixes.formatMessage(message);
+        Text formatted = prefixes.formatMessageHW(message);
 
         if (formatted == message) {
             return;

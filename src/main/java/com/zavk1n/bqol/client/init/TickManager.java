@@ -3,6 +3,9 @@ package com.zavk1n.bqol.client.init;
 import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.features.*;
 
+import com.zavk1n.bqol.features.chat.BetterChat;
+import com.zavk1n.bqol.features.chat.modes.KillMessage;
+import com.zavk1n.bqol.features.clicker.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.totems.BetterTotems;
@@ -44,6 +47,13 @@ public final class TickManager {
         ClientSendMessageEvents.ALLOW_COMMAND.register(autoMine::onCommand);
         ClientTickEvents.END_CLIENT_TICK.register(autoMine::onTick);
 
+        /// Better Clicker
+        BetterClicker.initialize();
+        BetterClicker clicker = BetterClicker.getInstance();
+
+        ClientTickEvents.END_CLIENT_TICK.register(clicker::onTick);
+        ClientSendMessageEvents.ALLOW_CHAT.register(clicker::onCommand);
+
         /// Better RCT
         BetterRCT.initialize();
         BetterRCT rct = BetterRCT.getInstance();
@@ -60,7 +70,7 @@ public final class TickManager {
 
         /// Better Chat
         BetterChat.initialize();
-        BetterChat chat = BetterChat.getInstance();
+        KillMessage chat = KillMessage.getInstance();
 
         ClientTickEvents.END_CLIENT_TICK.register(chat::tick);
 

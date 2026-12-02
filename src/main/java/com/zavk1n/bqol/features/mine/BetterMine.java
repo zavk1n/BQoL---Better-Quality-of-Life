@@ -8,6 +8,7 @@ import com.zavk1n.bqol.features.mine.holyworld.HolyWorldProcess;
 import com.zavk1n.bqol.utils.chat.Chat;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -213,7 +214,7 @@ public class BetterMine {
             return;
         }
 
-        if (isHolyWorld()) {
+        if (ServerChecker.isHolyWorld()) {
             if (isHolyWorldMineHelperEnabledInternal()) {
                 funTimeProcess.stopSilently();
                 holyWorldProcess.tick(mc);
@@ -223,7 +224,7 @@ public class BetterMine {
 
             funTimeProcess.stopSilently();
 
-        } else if (isFunTime()) {
+        } else if (ServerChecker.isFunTime()) {
             if (isFunTimeMineHelperEnabledInternal()) {
                 holyWorldProcess.stopSilently();
                 funTimeProcess.tick(mc);
@@ -269,7 +270,7 @@ public class BetterMine {
             return true;
         }
 
-        if (isFunTime()) {
+        if (ServerChecker.isFunTime()) {
             if (!isFunTimeMineHelperEnabledInternal()) {
                 return false;
             }
@@ -277,7 +278,7 @@ public class BetterMine {
             return handleMineHelperCommand(parts);
         }
 
-        if (isHolyWorld()) {
+        if (ServerChecker.isHolyWorld()) {
             if (!isHolyWorldMineHelperEnabledInternal()) {
                 return false;
             }
@@ -289,15 +290,15 @@ public class BetterMine {
     }
 
     private boolean handleMineHelperCommand(String[] args) {
-        if (isFunTime() && !isFunTimeMineHelperEnabledInternal()) {
+        if (ServerChecker.isFunTime() && !isFunTimeMineHelperEnabledInternal()) {
             return false;
         }
 
-        if (isHolyWorld() && !isHolyWorldMineHelperEnabledInternal()) {
+        if (ServerChecker.isHolyWorld() && !isHolyWorldMineHelperEnabledInternal()) {
             return false;
         }
 
-        if (isFunTime()) {
+        if (ServerChecker.isFunTime()) {
             if (args.length != 2) {
                 Chat.info(mc(), message("Использование: .minehelper <default>"));
                 return false;
@@ -316,7 +317,7 @@ public class BetterMine {
             return false;
         }
 
-        if (isHolyWorld()) {
+        if (ServerChecker.isHolyWorld()) {
             if (args.length != 2) {
                 Chat.info(mc(), message("Использование: .minehelper <default/nether>"));
                 return false;
@@ -344,41 +345,5 @@ public class BetterMine {
             .styled(style -> style
                 .withColor(BetterRCT.getInstance().MESSAGE_COLOR)
                 .withBold(true));
-    }
-
-    private boolean isHolyWorld() {
-        MinecraftClient client = mc();
-
-        if (client == null) {
-            return false;
-        }
-
-        ServerInfo server = client.getCurrentServerEntry();
-
-        if (server == null || server.address == null) {
-            return false;
-        }
-
-        return server.address
-            .toLowerCase(Locale.ROOT)
-            .contains("holyworld");
-    }
-
-    private boolean isFunTime() {
-        MinecraftClient client = mc();
-
-        if (client == null) {
-            return false;
-        }
-
-        ServerInfo server = client.getCurrentServerEntry();
-
-        if (server == null || server.address == null) {
-            return false;
-        }
-
-        return server.address
-            .toLowerCase(Locale.ROOT)
-            .contains("funtime");
     }
 }

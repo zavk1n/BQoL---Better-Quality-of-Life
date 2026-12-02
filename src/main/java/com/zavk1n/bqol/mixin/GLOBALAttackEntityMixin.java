@@ -1,9 +1,9 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.BetterChat;
 import com.zavk1n.bqol.features.BetterHealth;
 import com.zavk1n.bqol.features.BetterHitCounter;
 
+import com.zavk1n.bqol.features.chat.modes.KillMessage;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.Entity;
@@ -31,6 +31,6 @@ public class GLOBALAttackEntityMixin {
 
         BetterHitCounter.onAttack(target);
         BetterHealth.onAttack(victim);
-        BetterChat.onAttack(victim);
+        KillMessage.onAttack(victim);
     }
 }

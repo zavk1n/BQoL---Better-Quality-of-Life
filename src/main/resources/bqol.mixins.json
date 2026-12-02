@@ -6,6 +6,12 @@
   "mixins": [
     "ACCESSORBossHealthOverlay",
     "ACCESSORGammaOption",
+    "ACCESSORDurabilityLayers",
+    "ACCESSORDurabilityItems",
+    "ACCESSORChatHud",
+    "ACCESSORChatSelection",
+    "ACCESSORMinecraftClient",
+
     "CommandSuggestions",
 
     "MOVEMENTStairUpAllowFastMoving",
@@ -50,6 +56,13 @@
     "CHATPing",
     "CHATTransliteration",
     "CHATStackMessages",
+    "CHATCopy",
+    "CHATAntiDirect",
+    "CHATMessageHandler",
+    "CHATTextSelection",
+    "CHATTextSelectionRender",
+
+    "CLICKERKeyBinding",
 
     "ZOOMGameRenderer",
     "ZOOMHud",
@@ -60,6 +73,9 @@
     "PREFIXESGetName",
     "PREFIXESAddName",
     "PREFIXESScoreboard",
+
+    "DURABILITYArmorRenderer",
+    "DURABILITYToolRenderer",
 
     "HITCOLOROverlayTexture",
 

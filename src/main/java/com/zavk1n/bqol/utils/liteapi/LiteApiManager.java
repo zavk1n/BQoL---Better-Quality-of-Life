@@ -6,6 +6,8 @@ import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.features.*;
 
 import com.zavk1n.bqol.features.BetterAntiInvisible;
+import com.zavk1n.bqol.features.chat.BetterChat;
+import com.zavk1n.bqol.features.clicker.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -56,6 +58,9 @@ public final class LiteApiManager {
             "better_interact_anti_signs",
             "better_interact_safe_harvest",
 
+            /// Better Clicker
+            "better_clicker",
+
             /// Better Gamma
             "better_gamma",
 
@@ -73,6 +78,7 @@ public final class LiteApiManager {
 
             "better_holograms_visible_armor_stand",
             "better_holograms_anti_holograms",
+            "better_holograms_raycasting",
 
             /// Better Sounds
             "better_sounds",
@@ -94,6 +100,10 @@ public final class LiteApiManager {
             "better_chat_more_history",
             "better_chat_heads",
             "better_chat_ping",
+            "better_chat_copying_messages",
+            "better_chat_timestamps",
+            "better_chat_anti_direct",
+            "better_chat_kill_message",
 
             /// Better Zoom
             "better_zoom",
@@ -104,6 +114,12 @@ public final class LiteApiManager {
             "better_prefixes_name_protect",
             "better_prefixes_donate",
             "better_prefixes_title",
+
+            /// Better Durability
+            "better_durability",
+
+            "better_durability_armor",
+            "better_durability_weapon",
 
             /// Better Hit Color
             "better_hit_color",
@@ -165,10 +181,18 @@ public final class LiteApiManager {
 
             "better_spheres_reallyworld",
 
+            /// Better Duels
+            "better_duels",
+
+            "better_duels_noobPvP",
+            "better_duels_aormio",
+            "better_duels_prostotrainer",
+
             /// Better RCT
             "better_rct",
 
             "better_rct_holyworld",
+            "better_rct_fillcube",
             "better_rct_reallyworld",
             "better_rct_faketime",
 
@@ -419,8 +443,13 @@ public final class LiteApiManager {
 
         BetterInteract.refreshBlockedStatus();
 
+        /// Better Clicker
+        if (isFeatureBlocked("better_clicker")) config.setBetterClickerEnabled(false);
+
+        BetterClicker.refreshBlockedStatus();
+
         /// Better Gamma
-        if (isFeatureBlocked("better_gamma,")) config.setBetterGammaEnabled(false);
+        if (isFeatureBlocked("better_gamma")) config.setBetterGammaEnabled(false);
 
         BetterGamma.refreshBlockedStatus();
 
@@ -444,6 +473,7 @@ public final class LiteApiManager {
 
         if (isFeatureBlocked("better_holograms_visible_armor_stand")) config.setBetterHologramsVisibleArmorStand(false);
         if (isFeatureBlocked("better_holograms_anti_holograms")) config.setBetterHologramsAntiHolograms(false);
+        if (isFeatureBlocked("better_holograms_raycasting")) config.setBetterHologramsRaycasting(false);
 
         BetterHolograms.refreshBlockedStatus();
 
@@ -471,6 +501,10 @@ public final class LiteApiManager {
         if (isFeatureBlocked("better_chat_more_history")) config.setBetterChatMoreHistory(false);
         if (isFeatureBlocked("better_chat_heads")) config.setBetterChatHeads(false);
         if (isFeatureBlocked("better_chat_ping")) config.setBetterChatPing(false);
+        if (isFeatureBlocked("better_chat_copying_messages")) config.setBetterChatCopyingMessages(false);
+        if (isFeatureBlocked("better_chat_timestamps")) config.setBetterChatTimestamps(false);
+        if (isFeatureBlocked("better_chat_anti_direct")) config.setBetterChatAntiDirect(false);
+        if (isFeatureBlocked("better_chat_kill_message")) config.setBetterChatKillMessage(false);
 
         BetterChat.refreshBlockedStatus();
 
@@ -487,6 +521,14 @@ public final class LiteApiManager {
         if (isFeatureBlocked("better_prefixes_title")) config.setBetterPrefixesTitle(false);
 
         BetterPrefixes.refreshBlockedStatus();
+
+        /// Better Durability
+        if (isFeatureBlocked("better_durability")) config.setBetterDurabilityEnabled(false);
+
+        if (isFeatureBlocked("better_durability_armor")) config.setBetterDurabilityArmor(false);
+        if (isFeatureBlocked("better_durability_weapon")) config.setBetterDurabilityTool(false);
+
+        BetterDurability.refreshBlockedStatus();
 
         /// Better Hit Color
         if (isFeatureBlocked("better_hit_color")) config.setBetterHitColorEnabled(false);
@@ -532,6 +574,14 @@ public final class LiteApiManager {
 
         BetterParticles.refreshBlockedStatus();
 
+        /// Better TP
+        if (isFeatureBlocked("better_tp")) config.setBetterTPEnabled(false);
+
+        if (isFeatureBlocked("better_tp_auto_accept")) config.setBetterTPAutoAccept(false);
+        if (isFeatureBlocked("better_tp_auto_deny")) config.setBetterTPAutoDeny(false);
+
+        BetterTP.refreshBlockedStatus();
+
         /// Better Liquid
         if (isFeatureBlocked("better_liquid")) config.setBetterLiquidEnabled(false);
 
@@ -573,18 +623,11 @@ public final class LiteApiManager {
 
         NoRender.refreshBlockedStatus();
 
-        /// Better TP
-        if (isFeatureBlocked("better_tp")) config.setBetterTPEnabled(false);
-
-        if (isFeatureBlocked("better_tp_auto_accept")) config.setBetterTPAutoAccept(false);
-        if (isFeatureBlocked("better_tp_auto_deny")) config.setBetterTPAutoDeny(false);
-
-        BetterTP.refreshBlockedStatus();
-
         /// Better RCT
         if (isFeatureBlocked("better_rct")) config.setBetterRCTEnabled(false);
 
         if (isFeatureBlocked("better_rct_holyworld")) config.setBetterRCTHolyWorld(false);
+        if (isFeatureBlocked("better_rct_fillcube")) config.setBetterRCTFillCube(false);
         if (isFeatureBlocked("better_rct_reallyworld")) config.setBetterRCTReallyWorld(false);
         if (isFeatureBlocked("better_rct_faketime")) config.setBetterRCTFakeTime(false);
 

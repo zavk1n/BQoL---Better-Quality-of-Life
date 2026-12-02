@@ -1,7 +1,8 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.BetterChat;
+import com.zavk1n.bqol.features.chat.BetterChat;
 
+import com.zavk1n.bqol.features.chat.modes.Ping;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.text.Text;
 
@@ -23,6 +24,6 @@ public abstract class CHATPing {
             return message;
         }
 
-        return BetterChat.processChatPing(message);
+        return Ping.processChatPing(message);
     }
 }

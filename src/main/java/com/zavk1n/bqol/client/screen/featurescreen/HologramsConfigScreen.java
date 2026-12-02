@@ -10,7 +10,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class HologramsConfigScreen extends MainConfigScreen{
-    private ButtonWidget visibleArmorStandBtn, antiHologramsBtn;
+    private ButtonWidget visibleArmorStandBtn, antiHologramsBtn, raycastingBtn;
 
     private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45;
     private boolean changed = false;
@@ -35,6 +35,7 @@ public class HologramsConfigScreen extends MainConfigScreen{
 
         visibleArmorStandBtn = null;
         antiHologramsBtn = null;
+        raycastingBtn = null;
 
         int rightX = width / 2 + 50;
         int y = 60;
@@ -70,15 +71,28 @@ public class HologramsConfigScreen extends MainConfigScreen{
                 .build();
 
             addDrawableChild(antiHologramsBtn);
+            y += SPACING;
         }
 
-        addDrawableChild(
-            ButtonWidget.builder(
-                    Text.literal("Save & Back"),
-                    button -> close()
-                )
-                .dimensions(width / 2 - 50, height - 40, 100, 25)
-                .build()
+        if (!LiteApiManager.isFeatureBlocked("better_holograms_raycasting")) {
+            raycastingBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterHologramsRaycasting() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterHologramsRaycasting();
+                        config.setBetterHologramsRaycasting(state);
+                        changed = true;
+                        updateButton(raycastingBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(raycastingBtn);
+        }
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> close())
+            .dimensions(width / 2 - 50, height - 40, 100, 25)
+            .build()
         );
 
         updateAllButtons();
@@ -91,6 +105,10 @@ public class HologramsConfigScreen extends MainConfigScreen{
 
         if (antiHologramsBtn != null) {
             updateButton(antiHologramsBtn, config.isBetterHologramsAntiHolograms());
+        }
+
+        if (raycastingBtn != null) {
+            updateButton(raycastingBtn, config.isBetterHologramsRaycasting());
         }
     }
 
@@ -118,6 +136,14 @@ public class HologramsConfigScreen extends MainConfigScreen{
             renderLabel(context, leftX, y, mouseX, mouseY,
                 "Anti Holograms",
                 "Cancels rendering of all holograms."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_holograms_raycating")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "Raycasting",
+                "Cancels rendering of holograms that are behind obstacles."
             );
         }
     }

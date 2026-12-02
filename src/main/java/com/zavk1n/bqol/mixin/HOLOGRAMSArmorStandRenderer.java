@@ -22,16 +22,28 @@ public abstract class HOLOGRAMSArmorStandRenderer {
     private void bqol$updateRenderState(ArmorStandEntity armorStand, ArmorStandEntityRenderState state, float tickDelta, CallbackInfo ci) {
         ACCESSORHologramRenderState hologramState = (ACCESSORHologramRenderState) state;
 
-        hologramState.bqol$setHologram(BetterHolograms.isVisibleArmorStandEnabled() && BetterHolograms.isHologram(armorStand));
+        boolean hologram = BetterHolograms.isVisibleArmorStandEnabled() && BetterHolograms.isHologram(armorStand);
+
+        hologramState.bqol$setHologram(hologram);
+        hologramState.bqol$setRaycastVisible(!hologram || BetterHolograms.canSeeHologram(armorStand));
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void bqol$beforeRender(ArmorStandEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState, CallbackInfo ci) {
         BetterHolograms.end();
 
-        if (((ACCESSORHologramRenderState) state).bqol$isHologram() && BetterHolograms.isVisibleArmorStandEnabled()) {
-            BetterHolograms.begin();
+        ACCESSORHologramRenderState hologramState = (ACCESSORHologramRenderState) state;
+
+        if (!hologramState.bqol$isHologram() || !BetterHolograms.isVisibleArmorStandEnabled()) {
+            return;
         }
+
+        if (!hologramState.bqol$isRaycastVisible()) {
+            ci.cancel();
+            return;
+        }
+
+        BetterHolograms.begin();
     }
 
     @Inject(method = "render", at = @At("RETURN"))

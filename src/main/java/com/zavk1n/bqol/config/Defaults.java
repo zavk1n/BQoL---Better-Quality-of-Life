@@ -20,6 +20,7 @@ public abstract class Defaults extends Validate {
 
         this.betterRCTHolyWorld = defaults.betterRCTHolyWorld;
         this.betterRCTReallyWorld = defaults.betterRCTReallyWorld;
+        this.betterRCTFillCube = defaults.betterRCTFillCube;
         this.betterRCTFakeTime = defaults.betterRCTFakeTime;
 
         /// Better Sounds
@@ -53,6 +54,10 @@ public abstract class Defaults extends Validate {
         this.betterSoundsEnderman = defaults.betterSoundsEnderman;
         this.betterSoundsBlaze = defaults.betterSoundsBlaze;
         this.betterSoundsBee = defaults.betterSoundsBee;
+        this.betterSoundsGoat = defaults.betterSoundsGoat;
+        this.betterSoundsDoors = defaults.betterSoundsDoors;
+        this.betterSoundsWither = defaults.betterSoundsWither;
+        this.betterSoundsSilverfish = defaults.betterSoundsSilverfish;
 
         this.betterSoundsFarm = defaults.betterSoundsFarm;
         this.betterSoundsMob = defaults.betterSoundsMob;
@@ -65,6 +70,15 @@ public abstract class Defaults extends Validate {
         this.betterInteractAutoSigns = defaults.betterInteractAutoSigns;
         this.betterInteractAutoSignsText = defaults.betterInteractAutoSignsText;
         this.betterInteractSafeHarvest = defaults.betterInteractSafeHarvest;
+
+        /// Better Clicker
+        this.betterClickerEnabled = defaults.betterClickerEnabled;
+
+        this.betterClickerRMB = defaults.betterClickerRMB;
+        this.betterClickerLMB = defaults.betterClickerLMB;
+        this.betterClickerEat = defaults.betterClickerEat;
+        this.betterClickerDrink = defaults.betterClickerDrink;
+        this.betterClickerJump = defaults.betterClickerJump;
 
         /// Better Gamma
         this.betterGammaEnabled = defaults.betterGammaEnabled;
@@ -93,8 +107,10 @@ public abstract class Defaults extends Validate {
         this.betterChatMoreHistory = defaults.betterChatMoreHistory;
         this.betterChatHeads = defaults.betterChatHeads;
         this.betterChatPing = defaults.betterChatPing;
-
         this.betterChatTransliteration = defaults.betterChatTransliteration;
+        this.betterChatCopyingMessages = defaults.betterChatCopyingMessages;
+        this.betterChatTimestamps = defaults.betterChatTimestamps;
+        this.betterChatAntiDirect = defaults.betterChatAntiDirect;
         this.betterChatKillMessage = defaults.betterChatKillMessage;
         this.betterChatKillMessageText = defaults.betterChatKillMessageText;
 
@@ -139,6 +155,12 @@ public abstract class Defaults extends Validate {
         this.betterPrefixesLightning = defaults.betterPrefixesLightning;
         this.betterPrefixesLightningColorRgb = defaults.betterPrefixesLightningColorRgb;
 
+        /// Better Durability
+        this.betterDurabilityEnabled = defaults.betterDurabilityEnabled;
+
+        this.betterDurabilityArmor = defaults.betterDurabilityArmor;
+        this.betterDurabilityTool = defaults.betterDurabilityTool;
+
         /// Better Hit Color
         this.betterHitColorEnabled = defaults.betterHitColorEnabled;
 
@@ -156,6 +178,7 @@ public abstract class Defaults extends Validate {
 
         this.betterHologramsVisibleArmorStand = defaults.betterHologramsVisibleArmorStand;
         this.betterHologramsAntiHolograms = defaults.betterHologramsAntiHolograms;
+        this.betterHologramsRaycasting = defaults.betterHologramsRaycasting;
 
         /// Better Totems
         this.betterTotemsEnabled = defaults.betterTotemsEnabled;

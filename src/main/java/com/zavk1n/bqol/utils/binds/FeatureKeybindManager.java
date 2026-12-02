@@ -4,6 +4,7 @@ import com.zavk1n.bqol.client.screen.BQoLConfigScreen;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.features.*;
 import com.zavk1n.bqol.features.BetterAntiInvisible;
+import com.zavk1n.bqol.features.chat.BetterChat;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -53,21 +54,22 @@ public final class FeatureKeybindManager {
         Map.entry("better_chat", "10_better_chat_toggle"),
         Map.entry("better_zoom", "11_better_zoom_toggle"),
         Map.entry("better_prefixes", "12_better_prefixes_toggle"),
-        Map.entry("better_hit_color", "13_better_hit_color_toggle"),
-        Map.entry("better_hitboxes", "14_better_hitboxes_toggle"),
-        Map.entry("better_sky", "15_better_sky_toggle"),
-        Map.entry("better_particles", "16_better_particles_toggle"),
-        Map.entry("better_liquid", "17_better_liquid_toggle"),
-        Map.entry("better_fog", "18_better_fog_toggle"),
-        Map.entry("better_health", "19_better_health_toggle"),
-        Map.entry("no_render", "20_no_render_toggle"),
-        Map.entry("better_tp", "21_better_tp_toggle"),
-        Map.entry("better_totems", "22_better_totems_toggle"),
-        Map.entry("better_spheres", "23_better_spheres_toggle"),
-        Map.entry("better_rct", "24_better_rct_toggle"),
-        Map.entry("better_mine", "25_better_mine_toggle"),
-        Map.entry("better_anti_invisible", "26_better_anti_invisible_toggle"),
-        Map.entry("better_hit_counter", "27_better_hit_counter_toggle")
+        Map.entry("better_durability", "13_better_durability_toggle"),
+        Map.entry("better_hit_color", "14_better_hit_color_toggle"),
+        Map.entry("better_hitboxes", "15_better_hitboxes_toggle"),
+        Map.entry("better_sky", "16_better_sky_toggle"),
+        Map.entry("better_particles", "17_better_particles_toggle"),
+        Map.entry("better_liquid", "18_better_liquid_toggle"),
+        Map.entry("better_fog", "19_better_fog_toggle"),
+        Map.entry("better_health", "20_better_health_toggle"),
+        Map.entry("no_render", "21_no_render_toggle"),
+        Map.entry("better_tp", "22_better_tp_toggle"),
+        Map.entry("better_totems", "23_better_totems_toggle"),
+        Map.entry("better_spheres", "24_better_spheres_toggle"),
+        Map.entry("better_rct", "25_better_rct_toggle"),
+        Map.entry("better_mine", "26_better_mine_toggle"),
+        Map.entry("better_anti_invisible", "27_better_anti_invisible_toggle"),
+        Map.entry("better_hit_counter", "28_better_hit_counter_toggle")
     );
 
     private static final String[] TOGGLE_KEYBINDINGS = {
@@ -83,21 +85,22 @@ public final class FeatureKeybindManager {
         "10_better_chat_toggle",
         "11_better_zoom_toggle",
         "12_better_prefixes_toggle",
-        "13_better_hit_color_toggle",
-        "14_better_hitboxes_toggle",
-        "15_better_sky_toggle",
-        "16_better_particles_toggle",
-        "17_better_liquid_toggle",
-        "18_better_fog_toggle",
-        "19_better_health_toggle",
-        "20_no_render_toggle",
-        "21_better_tp_toggle",
-        "22_better_totems_toggle",
-        "23_better_spheres_toggle",
-        "24_better_rct_toggle",
-        "25_better_mine_toggle",
-        "26_better_anti_invisible_toggle",
-        "27_better_hit_counter_toggle"
+        "13_better_durability_toggle",
+        "14_better_hit_color_toggle",
+        "15_better_hitboxes_toggle",
+        "16_better_sky_toggle",
+        "17_better_particles_toggle",
+        "18_better_liquid_toggle",
+        "19_better_fog_toggle",
+        "20_better_health_toggle",
+        "21_no_render_toggle",
+        "22_better_tp_toggle",
+        "23_better_totems_toggle",
+        "24_better_spheres_toggle",
+        "25_better_rct_toggle",
+        "26_better_mine_toggle",
+        "27_better_anti_invisible_toggle",
+        "28_better_hit_counter_toggle"
     };
 
     private static final Map<String, ToggleAction> TOGGLE_ACTIONS = createToggleActions();
@@ -304,43 +307,49 @@ public final class FeatureKeybindManager {
         );
 
         addAction(actions,
-            "13_better_hit_color_toggle",
+            "13_better_durability_toggle",
+            config::isBetterDurabilityEnabled, BetterDurability::setEnabled,
+            config::setBetterDurabilityEnabled, NotificationManager::showBetterDurabilityNotification
+        );
+
+        addAction(actions,
+            "14_better_hit_color_toggle",
             config::isBetterHitColorEnabled, BetterHitColor::setEnabled,
             config::setBetterHitColorEnabled, NotificationManager::showBetterHitColorNotification
         );
 
         addAction(actions,
-            "14_better_hitboxes_toggle",
+            "15_better_hitboxes_toggle",
             config::isBetterHitboxesEnabled, BetterHitboxes::setEnabled,
             config::setBetterHitboxesEnabled, NotificationManager::showBetterHitboxesNotification
         );
 
         addAction(actions,
-            "15_better_sky_toggle",
+            "16_better_sky_toggle",
             config::isBetterSkyEnabled, BetterSky::setEnabled,
             config::setBetterSkyEnabled, NotificationManager::showBetterSkyNotification
         );
 
         addAction(actions,
-            "16_better_particles_toggle",
+            "17_better_particles_toggle",
             config::isBetterParticlesEnabled, BetterParticles::setEnabled,
             config::setBetterParticlesEnabled, NotificationManager::showBetterParticlesNotification
         );
 
         addAction(actions,
-            "17_better_liquid_toggle",
+            "18_better_liquid_toggle",
             config::isBetterLiquidEnabled, BetterLiquid::setEnabled,
             config::setBetterLiquidEnabled, NotificationManager::showBetterLiquidNotification
         );
 
         addAction(actions,
-            "18_better_fog_toggle",
+            "19_better_fog_toggle",
             config::isBetterFogEnabled, BetterFog::setEnabled,
             config::setBetterFogEnabled, NotificationManager::showBetterFogNotification
         );
 
         addAction(actions,
-            "19_better_health_toggle",
+            "20_better_health_toggle",
             config::isBetterHealthEnabled,
             enabled -> {
                 BetterHealth.setEnabled(enabled);
@@ -354,50 +363,49 @@ public final class FeatureKeybindManager {
         );
 
         addAction(actions,
-            "20_no_render_toggle",
+            "21_no_render_toggle",
             config::isNoRenderEnabled, NoRender::setEnabled,
             config::setNoRenderEnabled, NotificationManager::showNoRenderNotification
         );
 
         addAction(actions,
-            "21_better_tp_toggle",
+            "22_better_tp_toggle",
             config::isBetterTPEnabled, BetterTP::setEnabled,
             config::setBetterTPEnabled, NotificationManager::showBetterTPNotification
         );
 
         addAction(actions,
-            "22_better_totems_toggle",
+            "23_better_totems_toggle",
             config::isBetterTotemsEnabled, BetterTotems::setEnabled,
             config::setBetterTotemsEnabled, NotificationManager::showBetterTotemsNotification
         );
 
         addAction(actions,
-            "23_better_spheres_toggle",
+            "24_better_spheres_toggle",
             config::isBetterSpheresEnabled, BetterSpheres::setEnabled,
             config::setBetterSpheresEnabled, NotificationManager::showBetterSpheresNotification
         );
 
         addAction(actions,
-            "24_better_rct_toggle",
+            "25_better_rct_toggle",
             config::isBetterRCTEnabled, BetterRCT::setEnabled,
             config::setBetterRCTEnabled, NotificationManager::showBetterRCTNotification
         );
 
         addAction(actions,
-            "25_better_mine_toggle",
+            "26_better_mine_toggle",
             config::isBetterMineEnabled, BetterMine::setEnabled,
             config::setBetterMineEnabled, NotificationManager::showBetterMineNotification
         );
 
         addAction(actions,
-            "26_better_anti_invisible_toggle",
+            "27_better_anti_invisible_toggle",
             config::isBetterAntiInvisibleEnabled, BetterAntiInvisible::setEnabled,
             config::setBetterAntiInvisibleEnabled, NotificationManager::showBetterAntiInvisibleNotification
         );
 
-
         addAction(actions,
-            "27_better_hit_counter_toggle",
+            "28_better_hit_counter_toggle",
             config::isBetterHitCounterEnabled, BetterHitCounter::setEnabled,
             config::setBetterHitCounterEnabled, NotificationManager::showBetterHitCounterNotification
         );

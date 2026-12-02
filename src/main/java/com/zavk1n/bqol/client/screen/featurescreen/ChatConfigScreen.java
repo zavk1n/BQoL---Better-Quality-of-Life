@@ -1,7 +1,7 @@
 package com.zavk1n.bqol.client.screen.featurescreen;
 
 import com.zavk1n.bqol.client.screen.MainConfigScreen;
-import com.zavk1n.bqol.features.BetterChat;
+import com.zavk1n.bqol.features.chat.BetterChat;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
 import net.minecraft.client.gui.DrawContext;
@@ -11,7 +11,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
 public class ChatConfigScreen extends MainConfigScreen{
-    private ButtonWidget stackMessagesBtn, chatAnimationBtn, moreHistoryBtn, chatHeadsBtn, chatPingBtn, transliterationBtn, killMessageBtn;
+    private ButtonWidget stackMessagesBtn, chatAnimationBtn, moreHistoryBtn, chatHeadsBtn, chatPingBtn, transliterationBtn,
+        copyingMessagesBtn, timestampsBtn, antiDirectBtn, killMessageBtn;
 
     public TextFieldWidget killMessageField;
 
@@ -42,6 +43,9 @@ public class ChatConfigScreen extends MainConfigScreen{
         chatHeadsBtn = null;
         chatPingBtn = null;
         transliterationBtn = null;
+        copyingMessagesBtn = null;
+        timestampsBtn = null;
+        antiDirectBtn = null;
         killMessageBtn = null;
 
         int rightX = width / 2 + 50;
@@ -149,6 +153,57 @@ public class ChatConfigScreen extends MainConfigScreen{
             y += SPACING;
         }
 
+        if (!LiteApiManager.isFeatureBlocked("better_chat_copying_messages")) {
+            copyingMessagesBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterChatCopyingMessages() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterChatCopyingMessages();
+                        config.setBetterChatCopyingMessages(state);
+                        changed = true;
+                        updateButton(copyingMessagesBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(copyingMessagesBtn);
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_chat_timestaps")) {
+            timestampsBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterChatTimestamps() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterChatTimestamps();
+                        config.setBetterChatTimestamps(state);
+                        changed = true;
+                        updateButton(timestampsBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(timestampsBtn);
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_chat_anti_direct")) {
+            antiDirectBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterChatAntiDirect() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterChatAntiDirect();
+                        config.setBetterChatAntiDirect(state);
+                        changed = true;
+                        updateButton(antiDirectBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(antiDirectBtn);
+            y += SPACING;
+        }
+
         if (!LiteApiManager.isFeatureBlocked("better_chat_kill_message")) {
             killMessageBtn = ButtonWidget.builder(
                     Text.literal(config.isBetterChatKillMessage() ? "Enabled" : "Disabled"),
@@ -207,6 +262,18 @@ public class ChatConfigScreen extends MainConfigScreen{
 
         if (transliterationBtn != null) {
             updateButton(transliterationBtn, config.isBetterChatTransliteration());
+        }
+
+        if (copyingMessagesBtn != null) {
+            updateButton(copyingMessagesBtn, config.isBetterChatCopyingMessages());
+        }
+
+        if (timestampsBtn != null) {
+            updateButton(timestampsBtn, config.isBetterChatTimestamps());
+        }
+
+        if (antiDirectBtn != null) {
+            updateButton(antiDirectBtn, config.isBetterChatAntiDirect());
         }
 
         if (killMessageBtn != null) {
@@ -270,6 +337,30 @@ public class ChatConfigScreen extends MainConfigScreen{
             renderLabel(context, leftX, y, mouseX, mouseY,
                 "Transliteration",
                 "Now you write in an unusual style."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_chat_copying_messages")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "Copying messages",
+                "Allows you to copy text by pressing Left ALT + LMB."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_chat_timestamps")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "Timestamps",
+                "Adds timestamps to messages."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_chat_anti_direct")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "Anti-Direct",
+                "Prevents players from messaging you personally."
             );
             y += SPACING;
         }

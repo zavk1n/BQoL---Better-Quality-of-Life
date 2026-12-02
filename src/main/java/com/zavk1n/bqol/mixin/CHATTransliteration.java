@@ -1,6 +1,6 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.BetterChat;
+import com.zavk1n.bqol.features.chat.modes.Transliteration;
 
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 
@@ -18,6 +18,6 @@ public abstract class CHATTransliteration {
         ordinal = 0
     )
     private String bqol$transliterate(String message) {
-        return BetterChat.transliterateOutgoingMessage(message);
+        return Transliteration.transliterateOutgoingMessage(message);
     }
 }

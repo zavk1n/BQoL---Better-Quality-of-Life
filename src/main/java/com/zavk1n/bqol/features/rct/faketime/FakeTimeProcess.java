@@ -143,7 +143,7 @@ public class FakeTimeProcess {
         }
 
         if (stateTicks >= HUB_TIMEOUT_TICKS) {
-            fail(mc, "Произошел сбой: после /hub соты «Сервера» не появились.");
+            fail(mc, "Произошел сбой: после /hub компас не появился.");
         }
     }
 

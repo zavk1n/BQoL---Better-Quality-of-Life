@@ -3,6 +3,8 @@ package com.zavk1n.bqol.client.init;
 import com.zavk1n.bqol.features.*;
 
 import com.zavk1n.bqol.features.BetterAntiInvisible;
+import com.zavk1n.bqol.features.chat.BetterChat;
+import com.zavk1n.bqol.features.clicker.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -20,6 +22,10 @@ public enum FeatureRegistry {
     BETTER_INTERACT(
         BetterInteract::initialize,
         BetterInteract::refreshBlockedStatus
+    ),
+    BETTER_CLICKER (
+        BetterClicker::initialize,
+        BetterClicker::refreshBlockedStatus
     ),
     BETTER_GAMMA(
         BetterGamma::initialize,
@@ -61,6 +67,10 @@ public enum FeatureRegistry {
     BETTER_PREFIXES(
         BetterPrefixes::initialize,
         BetterPrefixes::refreshBlockedStatus
+    ),
+    BETTER_DURABILTY(
+        BetterDurability::initialize,
+        BetterDurability::refreshBlockedStatus
     ),
     BETTER_HIT_COLOR(
         BetterHitColor::initialize,

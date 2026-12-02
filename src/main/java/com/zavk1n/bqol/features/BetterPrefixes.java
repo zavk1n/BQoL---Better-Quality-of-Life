@@ -4,6 +4,7 @@ import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
@@ -361,12 +362,12 @@ public final class BetterPrefixes {
         result.append(Text.literal(" "));
     }
 
-    public Text formatName(String originalName) {
+    public Text formatNameHW(String originalName) {
         if (originalName == null) {
             return Text.literal("");
         }
 
-        if (!isEnabledInternal()) {
+        if (!ServerChecker.isHolyWorld() || !isEnabledInternal()) {
             return Text.literal(originalName);
         }
 
@@ -581,8 +582,8 @@ public final class BetterPrefixes {
         }
     }
 
-    public Text formatMessage(Text originalMessage) {
-        if (originalMessage == null || !isEnabledInternal()) {
+    public Text formatMessageHW(Text originalMessage) {
+        if (!ServerChecker.isHolyWorld() || originalMessage == null || !isEnabledInternal()) {
             return originalMessage;
         }
 
@@ -681,8 +682,8 @@ public final class BetterPrefixes {
         return result;
     }
 
-    public Text formatScoreboardText(Text originalText) {
-        if (originalText == null || !isEnabledInternal()) {
+    public Text formatScoreboardTextHW(Text originalText) {
+        if (!ServerChecker.isHolyWorld() || originalText == null || !isEnabledInternal()) {
             return originalText;
         }
 
