@@ -8,8 +8,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public class BetterHolograms {
     private BetterHolograms() {}
@@ -24,6 +28,27 @@ public class BetterHolograms {
         boolean antiHolograms;
         boolean raycasting;
     }
+
+    private static class RaycastCacheEntry {
+        final Object world;
+        final Vec3d eyePosition;
+        final Vec3d standPosition;
+        final boolean visible;
+        final long tick;
+
+        RaycastCacheEntry(Object world, Vec3d eyePosition, Vec3d standPosition, boolean visible, long tick) {
+            this.world = world;
+            this.eyePosition = eyePosition;
+            this.standPosition = standPosition;
+            this.visible = visible;
+            this.tick = tick;
+        }
+    }
+
+    private static final Map<ArmorStandEntity, RaycastCacheEntry> raycastCache = new WeakHashMap<>();
+
+    private static final int CACHE_MAX_SIZE = 512;
+    private static final long CACHE_DURATION = 2L;
 
     private static boolean currentHologram;
 
@@ -94,6 +119,7 @@ public class BetterHolograms {
         config.setBetterHologramsEnabled(enabled);
 
         refreshBlockedStatusInternal();
+        clearRaycastCache();
     }
 
     private boolean isVisibleArmorStandEnabledInternal() {
@@ -104,6 +130,7 @@ public class BetterHolograms {
 
     private void setVisibleArmorStandEnabledInternal(boolean enabled) {
         config.setBetterHologramsVisibleArmorStand(enabled);
+        clearRaycastCache();
     }
 
     private boolean isAntiHologramsEnabledInternal() {
@@ -124,6 +151,8 @@ public class BetterHolograms {
 
     private void setRaycastingEnabledInternal(boolean enabled) {
         config.setBetterHologramsRaycasting(enabled);
+
+        clearRaycastCache();
     }
 
     public static boolean isHologram(ArmorStandEntity stand) {
@@ -142,6 +171,10 @@ public class BetterHolograms {
         return currentHologram;
     }
 
+    public static void clearRaycastCache() {
+        raycastCache.clear();
+    }
+
     public static boolean canSeeHologram(ArmorStandEntity stand) {
         if (stand == null || !isRaycastingEnabled()) {
             return true;
@@ -153,11 +186,73 @@ public class BetterHolograms {
             return true;
         }
 
-        Vec3d start = client.player.getEyePos();
-        Vec3d end = stand.getBoundingBox().getCenter();
+        Vec3d eyePosition = client.player.getEyePos();
+        Vec3d standPosition = stand.getBoundingBox().getCenter();
 
+        long currentTick = client.world.getTime();
+
+        RaycastCacheEntry cached = raycastCache.get(stand);
+
+        if (cached != null
+            && cached.world == client.world
+            && currentTick >= cached.tick
+            && currentTick - cached.tick <= CACHE_DURATION
+            && cached.eyePosition.squaredDistanceTo(eyePosition) < 0.01
+            && cached.standPosition.squaredDistanceTo(standPosition) < 0.001) {
+            return cached.visible;
+        }
+
+        boolean visible = checkMultiplePoints(client, stand, eyePosition);
+
+        if (raycastCache.size() >= CACHE_MAX_SIZE) {
+            raycastCache.clear();
+        }
+
+        raycastCache.put(stand, new RaycastCacheEntry(client.world, eyePosition, standPosition, visible, currentTick));
+
+        return visible;
+    }
+
+    private static boolean checkMultiplePoints(MinecraftClient client, ArmorStandEntity stand, Vec3d eyePosition) {
+        Box box = stand.getBoundingBox();
+
+        double centerX = (box.minX + box.maxX) * 0.5;
+        double centerY = (box.minY + box.maxY) * 0.5;
+        double centerZ = (box.minZ + box.maxZ) * 0.5;
+
+        double offsetX = Math.max(0.25, (box.maxX - box.minX) * 0.5);
+        double offsetZ = Math.max(0.25, (box.maxZ - box.minZ) * 0.5);
+
+        Vec3d[] targets = {
+            new Vec3d(centerX, centerY, centerZ),
+
+            new Vec3d(centerX, box.maxY + 0.25, centerZ),
+            new Vec3d(centerX, box.maxY + 0.55, centerZ),
+            new Vec3d(centerX, box.maxY + 0.85, centerZ),
+
+            new Vec3d(centerX - offsetX, centerY, centerZ),
+            new Vec3d(centerX + offsetX, centerY, centerZ),
+            new Vec3d(centerX, centerY, centerZ - offsetZ),
+            new Vec3d(centerX, centerY, centerZ + offsetZ),
+
+            new Vec3d(centerX - offsetX, box.maxY + 0.45, centerZ),
+            new Vec3d(centerX + offsetX, box.maxY + 0.45, centerZ),
+            new Vec3d(centerX, box.maxY + 0.45, centerZ - offsetZ),
+            new Vec3d(centerX, box.maxY + 0.45, centerZ + offsetZ)
+        };
+
+        for (Vec3d target : targets) {
+            if (hasClearRaycast(client, eyePosition, target)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean hasClearRaycast(MinecraftClient client, Vec3d start, Vec3d end) {
         BlockHitResult hit = client.world.raycast(new RaycastContext(start, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, client.player));
 
-        return hit.getPos().squaredDistanceTo(end) < 1.0E-4;
+        return hit.getType() == HitResult.Type.MISS || hit.getPos().squaredDistanceTo(end) < 1.0E-4;
     }
 }

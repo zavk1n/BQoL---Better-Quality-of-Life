@@ -5,6 +5,7 @@ import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.features.*;
 import com.zavk1n.bqol.features.BetterAntiInvisible;
 import com.zavk1n.bqol.features.chat.BetterChat;
+import com.zavk1n.bqol.features.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -63,13 +64,13 @@ public final class FeatureKeybindManager {
         Map.entry("better_fog", "19_better_fog_toggle"),
         Map.entry("better_health", "20_better_health_toggle"),
         Map.entry("no_render", "21_no_render_toggle"),
-        Map.entry("better_tp", "22_better_tp_toggle"),
-        Map.entry("better_totems", "23_better_totems_toggle"),
-        Map.entry("better_spheres", "24_better_spheres_toggle"),
-        Map.entry("better_rct", "25_better_rct_toggle"),
-        Map.entry("better_mine", "26_better_mine_toggle"),
-        Map.entry("better_anti_invisible", "27_better_anti_invisible_toggle"),
-        Map.entry("better_hit_counter", "28_better_hit_counter_toggle")
+        Map.entry("better_totems", "22_better_totems_toggle"),
+        Map.entry("better_spheres", "23_better_spheres_toggle"),
+        Map.entry("better_rct", "24_better_rct_toggle"),
+        Map.entry("better_mine", "25_better_mine_toggle"),
+        Map.entry("better_anti_invisible", "26_better_anti_invisible_toggle"),
+        Map.entry("better_hit_counter", "27_better_hit_counter_toggle"),
+        Map.entry("better_clicker", "28_better_clicker_toggle")
     );
 
     private static final String[] TOGGLE_KEYBINDINGS = {
@@ -94,13 +95,13 @@ public final class FeatureKeybindManager {
         "19_better_fog_toggle",
         "20_better_health_toggle",
         "21_no_render_toggle",
-        "22_better_tp_toggle",
-        "23_better_totems_toggle",
-        "24_better_spheres_toggle",
-        "25_better_rct_toggle",
-        "26_better_mine_toggle",
-        "27_better_anti_invisible_toggle",
-        "28_better_hit_counter_toggle"
+        "22_better_totems_toggle",
+        "23_better_spheres_toggle",
+        "24_better_rct_toggle",
+        "25_better_mine_toggle",
+        "26_better_anti_invisible_toggle",
+        "27_better_hit_counter_toggle",
+        "28_better_clicker_toggle"
     };
 
     private static final Map<String, ToggleAction> TOGGLE_ACTIONS = createToggleActions();
@@ -369,45 +370,45 @@ public final class FeatureKeybindManager {
         );
 
         addAction(actions,
-            "22_better_tp_toggle",
-            config::isBetterTPEnabled, BetterTP::setEnabled,
-            config::setBetterTPEnabled, NotificationManager::showBetterTPNotification
-        );
-
-        addAction(actions,
-            "23_better_totems_toggle",
+            "22_better_totems_toggle",
             config::isBetterTotemsEnabled, BetterTotems::setEnabled,
             config::setBetterTotemsEnabled, NotificationManager::showBetterTotemsNotification
         );
 
         addAction(actions,
-            "24_better_spheres_toggle",
+            "23_better_spheres_toggle",
             config::isBetterSpheresEnabled, BetterSpheres::setEnabled,
             config::setBetterSpheresEnabled, NotificationManager::showBetterSpheresNotification
         );
 
         addAction(actions,
-            "25_better_rct_toggle",
+            "24_better_rct_toggle",
             config::isBetterRCTEnabled, BetterRCT::setEnabled,
             config::setBetterRCTEnabled, NotificationManager::showBetterRCTNotification
         );
 
         addAction(actions,
-            "26_better_mine_toggle",
+            "25_better_mine_toggle",
             config::isBetterMineEnabled, BetterMine::setEnabled,
             config::setBetterMineEnabled, NotificationManager::showBetterMineNotification
         );
 
         addAction(actions,
-            "27_better_anti_invisible_toggle",
+            "26_better_anti_invisible_toggle",
             config::isBetterAntiInvisibleEnabled, BetterAntiInvisible::setEnabled,
             config::setBetterAntiInvisibleEnabled, NotificationManager::showBetterAntiInvisibleNotification
         );
 
         addAction(actions,
-            "28_better_hit_counter_toggle",
+            "27_better_hit_counter_toggle",
             config::isBetterHitCounterEnabled, BetterHitCounter::setEnabled,
             config::setBetterHitCounterEnabled, NotificationManager::showBetterHitCounterNotification
+        );
+
+        addAction(actions,
+            "28_better_clicker_toggle",
+            config::isBetterClickerEnabled, BetterClicker::setEnabled,
+            config::setBetterClickerEnabled, NotificationManager::showBetterClickerNotification
         );
 
         return Map.copyOf(actions);

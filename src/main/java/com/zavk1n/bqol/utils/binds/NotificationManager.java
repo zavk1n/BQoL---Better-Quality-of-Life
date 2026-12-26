@@ -146,6 +146,10 @@ public final class NotificationManager {
         showFeatureNotification("Better Sounds", enabled);
     }
 
+    public static void showBetterClickerNotification(boolean enabled) {
+        showFeatureNotification("Better Clicker", enabled);
+    }
+
     public static void showBetterInteractNotification(boolean enabled) {
         showFeatureNotification("Better Interact", enabled);
     }

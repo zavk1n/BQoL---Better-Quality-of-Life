@@ -10,7 +10,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class MovementConfigScreen extends MainConfigScreen {
-    private ButtonWidget defaultBtn, stairupBtn, watersprintBtn, scaffoldBtn;
+    private ButtonWidget defaultBtn, stairupBtn, watersprintBtn, bridgeGuardBtn;
 
     private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45;
     private boolean changed = false;
@@ -36,7 +36,7 @@ public class MovementConfigScreen extends MainConfigScreen {
         defaultBtn = null;
         stairupBtn = null;
         watersprintBtn = null;
-        scaffoldBtn = null;
+        bridgeGuardBtn = null;
 
         int rightX = width / 2 + 50;
         int y = 60;
@@ -92,20 +92,20 @@ public class MovementConfigScreen extends MainConfigScreen {
             y += SPACING;
         }
 
-        if (!LiteApiManager.isFeatureBlocked("better_movement_scaffold")) {
-            scaffoldBtn = ButtonWidget.builder(
-                    Text.literal(config.isBetterMovementScaffold() ? "Enabled" : "Disabled"),
+        if (!LiteApiManager.isFeatureBlocked("better_movement_bridge_guard")) {
+            bridgeGuardBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterMovementBridgeGuard() ? "Enabled" : "Disabled"),
                     button -> {
-                        boolean state = !config.isBetterMovementScaffold();
-                        config.setBetterMovementScaffold(state);
+                        boolean state = !config.isBetterMovementBridgeGuard();
+                        config.setBetterMovementBridgeGuard(state);
                         changed = true;
-                        updateButton(scaffoldBtn, state);
+                        updateButton(bridgeGuardBtn, state);
                         save();
                     })
                 .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
                 .build();
 
-            addDrawableChild(scaffoldBtn);
+            addDrawableChild(bridgeGuardBtn);
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> close())
@@ -129,8 +129,8 @@ public class MovementConfigScreen extends MainConfigScreen {
             updateButton(watersprintBtn, config.isBetterMovementWaterSprint());
         }
 
-        if (scaffoldBtn != null) {
-            updateButton(scaffoldBtn, config.isBetterMovementScaffold());
+        if (bridgeGuardBtn != null) {
+            updateButton(bridgeGuardBtn, config.isBetterMovementBridgeGuard());
         }
     }
 
@@ -170,10 +170,10 @@ public class MovementConfigScreen extends MainConfigScreen {
             y += SPACING;
         }
 
-        if (!LiteApiManager.isFeatureBlocked("better_movement_scaffold")) {
+        if (!LiteApiManager.isFeatureBlocked("better_movement_bridge_guard")) {
             renderLabel(context, leftX, y, mouseX, mouseY,
-                "Scaffold",
-                "Walking almost on air!"
+                "Bridge Guard",
+                "Builds a bridge of blocks in the air."
             );
         }
     }

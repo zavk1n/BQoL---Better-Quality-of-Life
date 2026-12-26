@@ -22,10 +22,7 @@ public class ServerChecker {
         FUNTIME,
         REALLYWORLD,
         FILLCUBE,
-        FAKETIME,
-        NOOBPVP,
-        AORMIO,
-        PROSTOTRAINER
+        FAKETIME
     }
 
     private static String cachedServerAddress;
@@ -62,14 +59,7 @@ public class ServerChecker {
             cachedServerType = ServerType.FILLCUBE;
         } else if (normalized.contains("faketime")) {
             cachedServerType = ServerType.FAKETIME;
-        } else if (normalized.contains("noob-pvp")) {
-            cachedServerType = ServerType.NOOBPVP;
-        } else if (normalized.contains("aormio")) {
-            cachedServerType = ServerType.AORMIO;
-        } else if (normalized.contains("prostotrainer")) {
-            cachedServerType = ServerType.PROSTOTRAINER;
-        }
-        else {
+        } else {
             cachedServerType = ServerType.OTHER;
         }
     }
@@ -92,17 +82,5 @@ public class ServerChecker {
 
     public static boolean isFakeTime() {
         return cachedServerType == ServerType.FAKETIME;
-    }
-
-    public static boolean isNoobPvP() {
-        return cachedServerType == ServerType.NOOBPVP;
-    }
-
-    public static boolean isAormio() {
-        return cachedServerType == ServerType.AORMIO;
-    }
-
-    public static boolean isProstoTrainer() {
-        return cachedServerType == ServerType.PROSTOTRAINER;
     }
 }

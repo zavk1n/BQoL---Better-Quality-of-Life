@@ -10,8 +10,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class MineConfigScreen extends MainConfigScreen {
-    private ButtonWidget holyWorldBtn, funTimeBtn;
-    private ButtonWidget holyWorldSettingsBtn, funTimeSettingsBtn;
+    private ButtonWidget holyWorldBtn, funTimeBtn, fakeTimeBtn;
+    private ButtonWidget holyWorldSettingsBtn, funTimeSettingsBtn, fakeTimeSettingsBtn;
 
     private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45;
 
@@ -39,6 +39,8 @@ public class MineConfigScreen extends MainConfigScreen {
         holyWorldSettingsBtn = null;
         funTimeBtn = null;
         funTimeSettingsBtn = null;
+        fakeTimeBtn = null;
+        fakeTimeSettingsBtn = null;
 
         int rightX = width / 2 + 50;
         int y = 60;
@@ -58,7 +60,7 @@ public class MineConfigScreen extends MainConfigScreen {
 
             addDrawableChild(holyWorldBtn);
 
-            holyWorldSettingsBtn = ButtonWidget.builder(Text.literal("Settings"), button -> client.setScreen(new HolyWorldMineConfigScreen(this)))
+            holyWorldSettingsBtn = ButtonWidget.builder(Text.literal("Settings"), button -> client.setScreen(new HolyWorldConfigScreen(this)))
                 .dimensions(rightX + 108, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
                 .build();
 
@@ -81,13 +83,34 @@ public class MineConfigScreen extends MainConfigScreen {
 
             addDrawableChild(funTimeBtn);
 
-            addDrawableChild(funTimeBtn);
-
-            funTimeSettingsBtn = ButtonWidget.builder(Text.literal("Settings"), button -> client.setScreen(new FunTimeMineConfigScreen(this)))
+            funTimeSettingsBtn = ButtonWidget.builder(Text.literal("Settings"), button -> client.setScreen(new FunTimeConfigScreen(this)))
                 .dimensions(rightX + 108, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
                 .build();
 
             addDrawableChild(funTimeSettingsBtn);
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_mine_faketime")) {
+            fakeTimeBtn = ButtonWidget.builder(
+                    Text.literal(BetterMine.isFakeTimeEnabled() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean enabled = !BetterMine.isFakeTimeEnabled();
+                        BetterMine.setFakeTimeEnabled(enabled);
+                        changed = true;
+                        updateFakeTimeButton(enabled);
+                    }
+                )
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(fakeTimeBtn);
+
+            fakeTimeSettingsBtn = ButtonWidget.builder(Text.literal("Settings"), button -> client.setScreen(new FakeTimeConfigScreen(this)))
+                .dimensions(rightX + 108, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(fakeTimeSettingsBtn);
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> close())
@@ -106,6 +129,10 @@ public class MineConfigScreen extends MainConfigScreen {
         if (funTimeBtn != null) {
             updateFunTimeButton(BetterMine.isFunTimeEnabled());
         }
+
+        if (fakeTimeBtn != null) {
+            updateFakeTimeButton(BetterMine.isFakeTimeEnabled());
+        }
     }
 
     private void updateHolyWorldButton(boolean enabled) {
@@ -119,6 +146,14 @@ public class MineConfigScreen extends MainConfigScreen {
     private void updateFunTimeButton(boolean enabled) {
         if (funTimeBtn != null) {
             funTimeBtn.setMessage(Text.literal(enabled ? "Enabled" : "Disabled")
+                .styled(style -> style.withColor(enabled ? ACCENT_COLOR : 0xFFFFFFFF))
+            );
+        }
+    }
+
+    private void updateFakeTimeButton(boolean enabled) {
+        if (fakeTimeBtn != null) {
+            fakeTimeBtn.setMessage(Text.literal(enabled ? "Enabled" : "Disabled")
                 .styled(style -> style.withColor(enabled ? ACCENT_COLOR : 0xFFFFFFFF))
             );
         }
@@ -143,6 +178,14 @@ public class MineConfigScreen extends MainConfigScreen {
             renderLabel(context, leftX, y, mouseX, mouseY,
                 "FunTime",
                 "Smart assistant for auto-mines on FunTime."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_mine_faketime")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "FakeTime",
+                "Smart assistant for auto-mines on FakeTime."
             );
         }
     }

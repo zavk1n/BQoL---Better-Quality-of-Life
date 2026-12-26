@@ -4,6 +4,7 @@ import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.features.BetterHealth;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
 
+import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -27,6 +28,17 @@ public final class ConnectionManager {
 
         long currentConnection = ++connectionId;
 
+        ServerChecker.updateServerType();
+
+        /// Blocking No Blindness & Bridge Guard on HolyWorld
+        LiteApiManager.manualUnblock("better_fog_no_blindness");
+        LiteApiManager.manualUnblock("better_movement_bridge_guard");
+
+        if (ServerChecker.isHolyWorld()) {
+            LiteApiManager.manualBlock("better_fog_no_blindness");
+            LiteApiManager.manualBlock("better_movement_bridge_guard");
+        }
+
         LiteApiManager.sendRequest()
             .thenAcceptAsync(response -> {
                 if (currentConnection != connectionId) {
@@ -40,7 +52,6 @@ public final class ConnectionManager {
 
                 if (response.isOk()) {
                     LiteApiManager.updateBlocklist(new HashSet<>(response.blocklist()));
-
                     refreshAllModulesBlockedStatus();
                 } else {
                     BQoL.LOGGER.warn("LiteApi error response: {} ({})", response.error(), response.message());
@@ -56,7 +67,13 @@ public final class ConnectionManager {
         connectionId++;
 
         BetterHealth.resetDisplay();
+
+        /// Unblocking No Blindness & Bridge Guard on HolyWorld
+        LiteApiManager.manualUnblock("better_fog_no_blindness");
+        LiteApiManager.manualUnblock("better_movement_bridge_guard");
+
         LiteApiManager.reset();
+
         refreshAllModulesBlockedStatus();
     }
 

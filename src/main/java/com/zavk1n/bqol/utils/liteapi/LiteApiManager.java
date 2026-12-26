@@ -7,7 +7,7 @@ import com.zavk1n.bqol.features.*;
 
 import com.zavk1n.bqol.features.BetterAntiInvisible;
 import com.zavk1n.bqol.features.chat.BetterChat;
-import com.zavk1n.bqol.features.clicker.BetterClicker;
+import com.zavk1n.bqol.features.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -48,7 +48,7 @@ public final class LiteApiManager {
             "better_movement_default",
             "better_movement_stair_up",
             "better_movement_water_sprint",
-            "better_movement_scaffold",
+            "better_movement_bridge_guard",
 
             /// Better Interact
             "better_interact",
@@ -57,6 +57,7 @@ public final class LiteApiManager {
             "better_interact_auto_signs",
             "better_interact_anti_signs",
             "better_interact_safe_harvest",
+            "better_interact_boat_item_view",
 
             /// Better Clicker
             "better_clicker",
@@ -161,11 +162,6 @@ public final class LiteApiManager {
             /// No Render
             "no_render",
 
-            /// Better TP
-            "better_tp",
-            "better_tp_auto_accept",
-            "better_tp_auto_deny",
-
             /// Better Totems
             "better_totems",
             "better_totems_counter",
@@ -203,6 +199,8 @@ public final class LiteApiManager {
             "better_mine_holyworld_mine_helper",
             "better_mine_funtime",
             "better_mine_funtime_mine_helper",
+            "better_mine_faketime",
+            "better_mine_faketime_mine_helper",
 
             /// Better Anti Invisible
             "better_anti_invisible",
@@ -418,6 +416,18 @@ public final class LiteApiManager {
         applyBlockingModules();
     }
 
+    public static void manualUnblock(String featureId) {
+        if (featureId == null || featureId.isBlank()) {
+            return;
+        }
+
+        manuallyBlockedFeatures.remove(featureId);
+
+        BQoL.LOGGER.info("LiteApi: manually unblocked feature {}", featureId);
+
+        applyBlockingModules();
+    }
+
     /// Применение блокировок модулей
     private static void applyBlockingModules() {
         MainConfig config = MainConfig.getInstance();
@@ -429,7 +439,7 @@ public final class LiteApiManager {
         if (isFeatureBlocked("better_movement_default")) config.setBetterMovementDefault(false);
         if (isFeatureBlocked("better_movement_stair_up")) config.setBetterMovementStairUp(false);
         if (isFeatureBlocked("better_movement_water_sprint")) config.setBetterMovementWaterSprint(false);
-        if (isFeatureBlocked("better_movement_scaffold")) config.setBetterMovementScaffold(false);
+        if (isFeatureBlocked("better_movement_bridge_guard")) config.setBetterMovementBridgeGuard(false);
 
         BetterMovement.refreshBlockedStatus();
 
@@ -440,6 +450,7 @@ public final class LiteApiManager {
         if (isFeatureBlocked("better_interact_anti_signs")) config.setBetterInteractAntiSigns(false);
         if (isFeatureBlocked("better_interact_auto_signs")) config.setBetterInteractAutoSigns(false);
         if (isFeatureBlocked("better_interact_safe_harvest")) config.setBetterInteractSafeHarvest(false);
+        if (isFeatureBlocked("better_interact_boat_item_view")) config.setBetterInteractBoatItemView(false);
 
         BetterInteract.refreshBlockedStatus();
 
@@ -574,14 +585,6 @@ public final class LiteApiManager {
 
         BetterParticles.refreshBlockedStatus();
 
-        /// Better TP
-        if (isFeatureBlocked("better_tp")) config.setBetterTPEnabled(false);
-
-        if (isFeatureBlocked("better_tp_auto_accept")) config.setBetterTPAutoAccept(false);
-        if (isFeatureBlocked("better_tp_auto_deny")) config.setBetterTPAutoDeny(false);
-
-        BetterTP.refreshBlockedStatus();
-
         /// Better Liquid
         if (isFeatureBlocked("better_liquid")) config.setBetterLiquidEnabled(false);
 
@@ -640,6 +643,8 @@ public final class LiteApiManager {
         if (isFeatureBlocked("better_mine_holyworld_mine_helper")) config.setHolyWorldMineHelperEnabled(false);
         if (isFeatureBlocked("better_mine_funtime")) config.setBetterMineFunTimeEnabled(false);
         if (isFeatureBlocked("better_mine_funtime_mine_helper")) config.setFunTimeMineHelperEnabled(false);
+        if (isFeatureBlocked("better_mine_faketime")) config.setBetterMineFakeTimeEnabled(false);
+        if (isFeatureBlocked("better_mine_faketime_mine_helper")) config.setFakeTimeMineHelperEnabled(false);
 
         BetterMine.refreshBlockedStatus();
 

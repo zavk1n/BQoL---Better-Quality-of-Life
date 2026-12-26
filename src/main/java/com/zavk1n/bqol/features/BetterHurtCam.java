@@ -24,8 +24,10 @@ public class BetterHurtCam {
     }
 
     public static BetterHurtCam getInstance() {
-        if (instance == null)
+        if (instance == null) {
             initialize();
+        }
+
         return instance;
     }
 

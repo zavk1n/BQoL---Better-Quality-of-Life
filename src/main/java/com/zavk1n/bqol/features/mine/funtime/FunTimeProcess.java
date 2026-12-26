@@ -60,14 +60,14 @@ public class FunTimeProcess {
 
     private record HologramLine(String text, double y) {}
     private record TimeInfo(int totalSeconds, String text) {}
-    private record MineData(String mineName, TimeInfo time) {}
+    private record MineData(TimeInfo time) {}
 
     private record AnalysisResult(
         int players,
         double filledPercent,
         int timeSeconds,
         double competitionScore,
-        int filledScore,
+        double filledScore,
         double timeScore,
         double score
     ) {}
@@ -92,7 +92,7 @@ public class FunTimeProcess {
     private static final double DEFAULT_HOLOGRAM_Y = 85.0D;
     private static final double DEFAULT_HOLOGRAM_Z = 1.0D;
 
-    private static final double HOLOGRAM_RADIUS = 2.0D;
+    private static final double HOLOGRAM_RADIUS = 2.5D;
 
     private static final Box PLAYER_AREA = new Box(
         Math.min(PLAYER_X1, PLAYER_X2),
@@ -115,6 +115,9 @@ public class FunTimeProcess {
     private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("§[0-9a-fk-or]");
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("\\s+");
     private static final Comparator<HologramLine> HOLOGRAM_LINE_ORDER = Comparator.comparingDouble(HologramLine::y).reversed();
+
+    private static final int MAX_TIME_SECONDS = 480;
+    private static final int PEAK_TIME_SECONDS = 300;
 
     private static final Pattern TIME_PATTERN = Pattern.compile("(?:(\\d+)\\s*мин\\.?\\s*(\\d+)\\s*сек\\.?|(\\d{1,2}):(\\d{2}))", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
@@ -206,22 +209,13 @@ public class FunTimeProcess {
     }
 
     private void performAnalysis(MinecraftClient mc) {
-        int players = countNetheritePickaxePlayers(mc);
+        if (!isPlayerInsideBigCube(mc.player)) {
+            Chat.info(mc, message("Mine Helper: игрок не находится в большом кубе."));
+            reset();
+            return;
+        }
 
         double filledPercent = getFilledPercent(mc);
-
-        if (filledPercent <= 0.0D) {
-            showZeroResult(mc, "Mine Helper: Заполненность 0% — 0/10.");
-            return;
-        }
-
-        if (players >= 15) {
-            showZeroResult(mc, "Mine Helper: Слишком много игроков (" + players + ") — 0/10.");
-            return;
-        }
-
-        int filledScore = getFilledScore(filledPercent);
-
         MineData mine = readMineHologram(mc);
 
         if (mine == null) {
@@ -238,37 +232,33 @@ public class FunTimeProcess {
 
         int timeSeconds = mine.time().totalSeconds();
 
-        double competitionScore = getCompetitionScore(players);
-        double timeScore = getTimeScore(timeSeconds);
-
-        double timeMultiplier;
-
-        if (timeSeconds < 15) {
-            timeMultiplier = 1.0D / 3.0D;
-        } else if (timeSeconds < 30) {
-            timeMultiplier = 1.0D / 2.0D;
-        } else {
-            timeMultiplier = 1.0D;
+        if (timeSeconds <= 0 || timeSeconds > MAX_TIME_SECONDS) {
+            showZeroResult(mc, "Mine Helper: время шахты превышает ограничение 8 минут — 0/10.");
+            return;
         }
 
-        double fillMultiplier;
-
-        if (filledPercent < 20.0D) {
-            fillMultiplier = 1.0D / 3.0D;
-        } else if (filledPercent < 50.0D) {
-            fillMultiplier = 1.0D / 2.0D;
-        } else {
-            fillMultiplier = 1.0D;
+        if (filledPercent < 8.0D) {
+            showZeroResult(mc, "Mine Helper: слишком маленькая заполненность — 0/10.");
+            return;
         }
 
-        double finalMultiplier = timeMultiplier * fillMultiplier;
+        int players = countNetheritePickaxePlayers(mc);
 
-        competitionScore *= finalMultiplier;
+        if (players >= 15) {
+            showZeroResult(mc, "Mine Helper: слишком много игроков (" + players + ") — 0/10.");
+            return;
+        }
 
-        double score = competitionScore + filledScore + timeScore;
+        double timeFactor = getTimeFactor(timeSeconds);
+        double rawFilledScore = getFilledScore(filledPercent);
+        double rawCompetitionScore = getCompetitionScore(players);
 
-        score = Math.max(0.0D, Math.min(10.0D, score));
-        score = Math.round(score * 10.0D) / 10.0D;
+        double filledScore = roundScore(rawFilledScore * timeFactor);
+        double competitionScore = roundScore(rawCompetitionScore * timeFactor);
+        double timeScore = roundScore(4.0D * timeFactor);
+
+        double score = roundScore(Math.min(10.0D,
+            filledScore + competitionScore + timeScore));
 
         AnalysisResult result = new AnalysisResult(players, filledPercent, timeSeconds, competitionScore, filledScore, timeScore, score);
 
@@ -343,14 +333,14 @@ public class FunTimeProcess {
         }
 
         return switch (players) {
-            case 0 -> 2.0D;
-            case 1 -> 1.8D;
-            case 2 -> 1.5D;
-            case 3 -> 1.4D;
-            case 4 -> 1.3D;
-            case 5 -> 1.2D;
-            case 6 -> 1.1D;
-            case 7 -> 1.0D;
+            case 0 -> 3.0D;
+            case 1 -> 2.7D;
+            case 2 -> 2.25D;
+            case 3 -> 2.1D;
+            case 4 -> 1.95D;
+            case 5 -> 1.8D;
+            case 6 -> 1.65D;
+            case 7 -> 1.5D;
             default -> 0.0D;
         };
     }
@@ -395,16 +385,36 @@ public class FunTimeProcess {
         return total == 0L ? 0.0D : (double) filled / total;
     }
 
-    private int getFilledScore(double percent) {
-        if (percent < 33.0D) {
-            return 1;
+    private double getFilledScore(double percent) {
+        if (percent >= 9.0D && percent <= 16.0D) {
+            return interpolate(percent, 9.0D, 16.0D, 0.1D, 0.8D);
         }
 
-        if (percent < 66.0D) {
-            return 2;
+        if (percent >= 17.0D && percent <= 31.0D) {
+            return interpolate(percent, 17.0D, 31.0D, 0.9D, 1.2D);
         }
 
-        return 3;
+        if (percent >= 32.0D && percent <= 49.0D) {
+            return interpolate(percent, 32.0D, 49.0D, 1.3D, 1.7D);
+        }
+
+        if (percent >= 50.0D && percent <= 63.0D) {
+            return interpolate(percent, 50.0D, 63.0D, 1.8D, 2.1D);
+        }
+
+        if (percent >= 64.0D && percent <= 73.0D) {
+            return interpolate(percent, 64.0D, 73.0D, 2.2D, 2.5D);
+        }
+
+        if (percent >= 74.0D && percent <= 86.0D) {
+            return interpolate(percent, 74.0D, 86.0D, 2.6D, 2.9D);
+        }
+
+        if (percent >= 87.0D && percent <= 100.0D) {
+            return 3.0D;
+        }
+
+        return 0.1D;
     }
 
     private MineData readMineHologram(MinecraftClient mc) {
@@ -416,16 +426,10 @@ public class FunTimeProcess {
 
         lines.sort(HOLOGRAM_LINE_ORDER);
 
-        String currentMine = null;
-
         TimeInfo time = null;
 
         for (HologramLine line : lines) {
             String normalized = normalize(line.text());
-
-            if (currentMine == null && normalized.contains("обычн")) {
-                currentMine = "Обычная";
-            }
 
             if (time == null) {
                 TimeInfo parsed = parseTime(normalized);
@@ -434,40 +438,36 @@ public class FunTimeProcess {
                     time = parsed;
                 }
             }
-
-            if (currentMine != null && time != null) {
-                break;
-            }
         }
 
-        if (currentMine == null || time == null) {
-            return null;
-        }
-
-        return new MineData(currentMine, time);
+        return new MineData(time);
     }
 
     private List<HologramLine> findHologramLines(MinecraftClient mc) {
-        if (mc.world == null || mc.player == null) {
+        if (mc.world == null || mc.player == null || !isPlayerInsideBigCube(mc.player)) {
             return List.of();
         }
-
-        if (!isPlayerInsideBigCube(mc.player)) {
-            return List.of();
-        }
-
-        Box box = DEFAULT_HOLOGRAM_BOX;
 
         List<HologramLine> result = new ArrayList<>();
 
-        for (Entity entity : mc.world.getOtherEntities(null, box)) {
-            String text = getEntityText(entity);
+        for (Entity entity : mc.world.getOtherEntities(null, DEFAULT_HOLOGRAM_BOX)) {
+            if (!(entity instanceof DisplayEntity.TextDisplayEntity)
+                && !(entity instanceof ArmorStandEntity)) {
+                continue;
+            }
 
+            String text = getEntityText(entity);
             if (text == null || text.isBlank()) {
                 continue;
             }
 
-            result.add(new HologramLine(text, entity.getY()));
+            String[] textLines = text.split("\\R");
+            for (int i = 0; i < textLines.length; i++) {
+                String line = textLines[i].trim();
+                if (!line.isEmpty()) {
+                    result.add(new HologramLine(line, entity.getY() - i * 0.001D));
+                }
+            }
         }
 
         return result;
@@ -526,19 +526,16 @@ public class FunTimeProcess {
         }
     }
 
-    private double getTimeScore(int seconds) {
-        if (seconds < 30) {
+    private double getTimeFactor(int seconds) {
+        if (seconds <= 0 || seconds > MAX_TIME_SECONDS) {
             return 0.0D;
         }
 
-        if (seconds >= 120) {
-            return 2.0D;
+        if (seconds < PEAK_TIME_SECONDS) {
+            return seconds / (double) PEAK_TIME_SECONDS;
         }
 
-        double progress = (seconds - 30) / 90.0D;
-        double score = 1.0D + progress;
-
-        return Math.round(score * 10.0D) / 10.0D;
+        return 1.0D;
     }
 
     private void showResult(MinecraftClient mc, AnalysisResult result) {
@@ -570,8 +567,24 @@ public class FunTimeProcess {
         }
 
         Chat.info(mc, coloredMessage(String.format(Locale.US, "Игроки с незеритовой киркой: %d | %.1f балл.", result.players(), result.competitionScore()), color));
-        Chat.info(mc, coloredMessage(String.format(Locale.US, "Заполненность: %.1f%% | %d балл.", result.filledPercent(), result.filledScore()), color));
+        Chat.info(mc, coloredMessage(String.format(Locale.US, "Заполненность: %.1f%% | %.1f балл.", result.filledPercent(), result.filledScore()), color));
         Chat.info(mc, coloredMessage(String.format(Locale.US, "Время: %s | %.1f балл.", formatTime(result.timeSeconds()), result.timeScore()), color));
+    }
+
+    private double interpolate(double value, double minValue, double maxValue, double minScore, double maxScore) {
+        if (maxValue <= minValue) {
+            return minScore;
+        }
+
+        double progress = (value - minValue) / (maxValue - minValue);
+
+        double score = minScore + progress * (maxScore - minScore);
+
+        return Math.round(score * 10.0D) / 10.0D;
+    }
+
+    private double roundScore(double score) {
+        return Math.round(score * 10.0D) / 10.0D;
     }
 
     private int getScoreColor(double score) {
@@ -613,10 +626,8 @@ public class FunTimeProcess {
             return "";
         }
 
-        return WHITESPACE_PATTERN.matcher(
-                COLOR_CODE_PATTERN.matcher(text).replaceAll("")
-                    .replace('\u00A0', ' ')
-            )
+        return WHITESPACE_PATTERN.matcher(COLOR_CODE_PATTERN.matcher(text).replaceAll("")
+                .replace('\u00A0', ' '))
             .replaceAll(" ")
             .trim()
             .toLowerCase(Locale.ROOT);

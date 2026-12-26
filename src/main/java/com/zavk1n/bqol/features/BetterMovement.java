@@ -52,7 +52,7 @@ public class BetterMovement {
         boolean defaultMode;
         boolean stairUp;
         boolean waterSprint;
-        boolean scaffold;
+        boolean bridgeGuard;
     }
 
     private interface DelayCalculator {
@@ -73,7 +73,7 @@ public class BetterMovement {
         long shiftIgnoreUntilTick;
     }
 
-    private static class ScaffoldState {
+    private static class BridgeGuardState {
         boolean active;
         boolean sprint;
 
@@ -101,11 +101,11 @@ public class BetterMovement {
     private final ModesState defaultState = new ModesState();
 
     private final WaterSprintState waterSprintState = new WaterSprintState();
-    private final ScaffoldState scaffoldState = new ScaffoldState();
+    private final BridgeGuardState bridgeGuardState = new BridgeGuardState();
 
     private final EndConcreteState endConcreteState = new EndConcreteState();
 
-    private static final Direction[] SCAFFOLD_DIRECTIONS = {
+    private static final Direction[] BRIDGE_GUARD_DIRECTIONS = {
         Direction.DOWN,
         Direction.NORTH,
         Direction.SOUTH,
@@ -114,11 +114,11 @@ public class BetterMovement {
         Direction.UP
     };
 
-    private static final double[] SCAFFOLD_SAMPLES = {
+    private static final double[] BRIDGE_GUARD_SAMPLES = {
         0.2D, 0.5D, 0.8D
     };
 
-    private long scaffoldLastPlacementTick = -100L;
+    private long bridgeGuardLastPlacementTick = -100L;
     private boolean wasEnabledLastTick;
 
     public static void initialize() {
@@ -178,9 +178,9 @@ public class BetterMovement {
         }
     }
 
-    public static void setScaffold(boolean enabled) {
+    public static void setBridgeGuard(boolean enabled) {
         if (instance != null) {
-            instance.setScaffoldInternal(enabled);
+            instance.setBridgeGuardInternal(enabled);
         }
     }
 
@@ -195,7 +195,7 @@ public class BetterMovement {
         blocked.defaultMode = LiteApiManager.isFeatureBlocked("better_sprint_default");
         blocked.stairUp = LiteApiManager.isFeatureBlocked("better_sprint_stair_up");
         blocked.waterSprint = LiteApiManager.isFeatureBlocked("better_sprint_water_sprint");
-        blocked.scaffold = LiteApiManager.isFeatureBlocked("better_sprint_scaffold");
+        blocked.bridgeGuard = LiteApiManager.isFeatureBlocked("better_sprint_bridge_guard");
     }
 
     private void reloadFromConfigInternal() {
@@ -212,8 +212,8 @@ public class BetterMovement {
             waterSprintState.active = false;
         }
 
-        if (!config.isBetterMovementScaffold()) {
-            resetScaffoldPlacement();
+        if (!config.isBetterMovementBridgeGuard()) {
+            resetBridgeGuardPlacement();
         }
 
         if (!config.isBetterMovementStairUp()) {
@@ -266,14 +266,14 @@ public class BetterMovement {
         }
     }
 
-    private void setScaffoldInternal(boolean enabled) {
-        config.setBetterMovementScaffold(enabled);
+    private void setBridgeGuardInternal(boolean enabled) {
+        config.setBetterMovementBridgeGuard(enabled);
 
         if (!enabled) {
-            resetScaffoldPlacement();
+            resetBridgeGuardPlacement();
         }
 
-        scaffoldLastPlacementTick = -100L;
+        bridgeGuardLastPlacementTick = -100L;
     }
 
     private void updateInternal() {
@@ -323,12 +323,12 @@ public class BetterMovement {
 
         defaultState.sprint = false;
         waterSprintState.sprint = false;
-        scaffoldState.sprint = false;
+        bridgeGuardState.sprint = false;
 
         updateInternalDefault(currentMs, moving, hasFood, inWaterOrLava);
         updateInternalStairUp(player);
         updateInternalWaterSprint(player, moving, hasFood);
-        updateInternalScaffold(currentMs, player);
+        updateInternalBridgeGuard(currentMs, player);
 
         if (!hasFood) {
             if (player.isSprinting()) {
@@ -510,7 +510,7 @@ public class BetterMovement {
         return instance.waterSprintState.active && client.player.age < instance.waterSprintState.shiftIgnoreUntilTick;
     }
 
-    private void updateInternalScaffold(long currentMs, ClientPlayerEntity player) {
+    private void updateInternalBridgeGuard(long currentMs, ClientPlayerEntity player) {
         MinecraftClient client = MinecraftClient.getInstance();
 
         if (client == null
@@ -518,9 +518,9 @@ public class BetterMovement {
             || client.world == null
             || client.interactionManager == null
             || !isEnabledInternal()
-            || blocked.scaffold
-            || !config.isBetterMovementScaffold()) {
-            resetScaffoldPlacement();
+            || blocked.bridgeGuard
+            || !config.isBetterMovementBridgeGuard()) {
+            resetBridgeGuardPlacement();
             return;
         }
 
@@ -531,36 +531,36 @@ public class BetterMovement {
             || player.hasVehicle()
             || player.isTouchingWater()
             || player.isInLava()) {
-            resetScaffoldPlacement();
+            resetBridgeGuardPlacement();
             return;
         }
 
         if (!client.options.useKey.isPressed()) {
-            resetScaffoldPlacement();
+            resetBridgeGuardPlacement();
             return;
         }
 
         Hand hand;
 
-        if (isScaffoldStack(player.getMainHandStack())) {
+        if (isBridgeGuardStack(player.getMainHandStack())) {
             hand = Hand.MAIN_HAND;
-        } else if (isScaffoldStack(player.getOffHandStack())) {
+        } else if (isBridgeGuardStack(player.getOffHandStack())) {
             hand = Hand.OFF_HAND;
         } else {
-            resetScaffoldPlacement();
+            resetBridgeGuardPlacement();
             return;
         }
 
-        if (!scaffoldState.bridgeYInitialized) {
-            scaffoldState.bridgeY = net.minecraft.util.math.MathHelper.floor(player.getBoundingBox().minY - 0.05D);
-            scaffoldState.bridgeYInitialized = true;
+        if (!bridgeGuardState.bridgeYInitialized) {
+            bridgeGuardState.bridgeY = net.minecraft.util.math.MathHelper.floor(player.getBoundingBox().minY - 0.05D);
+            bridgeGuardState.bridgeYInitialized = true;
         } else if (player.isOnGround()) {
-            scaffoldState.bridgeY = net.minecraft.util.math.MathHelper.floor(player.getBoundingBox().minY - 0.05D);
+            bridgeGuardState.bridgeY = net.minecraft.util.math.MathHelper.floor(player.getBoundingBox().minY - 0.05D);
         }
 
         BlockPos currentBelow = BlockPos.ofFloored(
             player.getX(),
-            scaffoldState.bridgeY,
+            bridgeGuardState.bridgeY,
             player.getZ()
         );
 
@@ -591,7 +591,7 @@ public class BetterMovement {
 
                 BlockPos target = BlockPos.ofFloored(
                     player.getX() + moveX * (distance + extraDistance),
-                    scaffoldState.bridgeY,
+                    bridgeGuardState.bridgeY,
                     player.getZ() + moveZ * (distance + extraDistance)
                 );
 
@@ -624,25 +624,25 @@ public class BetterMovement {
 
         candidates.sort(Comparator.comparingDouble(pos -> pos.getSquaredDistance(player.getEntityPos())));
 
-        if (scaffoldLastPlacementTick == player.age) {
+        if (bridgeGuardLastPlacementTick == player.age) {
             return;
         }
 
-        if (scaffoldState.secondTarget != null) {
-            if (currentMs < scaffoldState.secondPlacementMs) {
+        if (bridgeGuardState.secondTarget != null) {
+            if (currentMs < bridgeGuardState.secondPlacementMs) {
                 return;
             }
 
-            BlockPos secondTarget = scaffoldState.secondTarget;
+            BlockPos secondTarget = bridgeGuardState.secondTarget;
 
-            scaffoldState.secondTarget = null;
-            scaffoldState.secondPlacementMs = 0L;
+            bridgeGuardState.secondTarget = null;
+            bridgeGuardState.secondPlacementMs = 0L;
 
-            if (!canScaffoldPlaceAt(client.world, secondTarget) || !hasScaffoldDepth(client.world, secondTarget)) {
+            if (!canBridgeGuardPlaceAt(client.world, secondTarget) || !hasBridgeGuardDepth(client.world, secondTarget)) {
                 return;
             }
 
-            BlockHitResult secondHit = findScaffoldFace(client.world, secondTarget, player);
+            BlockHitResult secondHit = findBridgeGuardFace(client.world, secondTarget, player);
 
             if (secondHit == null) {
                 return;
@@ -650,35 +650,35 @@ public class BetterMovement {
 
             BlockPos secondNeighbor = secondHit.getBlockPos();
 
-            if (!canScaffoldInteract(client, player, hand, secondTarget, secondNeighbor)) {
+            if (!canBridgeGuardInteract(client, player, hand, secondTarget, secondNeighbor)) {
                 return;
             }
 
             ActionResult secondResult = client.interactionManager.interactBlock(player, hand, secondHit);
 
-            scaffoldLastPlacementTick = player.age;
+            bridgeGuardLastPlacementTick = player.age;
 
             if (secondResult.isAccepted()) {
                 player.swingHand(hand);
 
-                scaffoldState.active = true;
-                scaffoldState.lastPlacementMs = currentMs;
-                scaffoldState.nextPlacementMs = currentMs + calculateScaffoldDelayMs();
+                bridgeGuardState.active = true;
+                bridgeGuardState.lastPlacementMs = currentMs;
+                bridgeGuardState.nextPlacementMs = currentMs + calculateBridgeGuardDelayMs();
             }
 
             return;
         }
 
-        if (scaffoldState.nextPlacementMs > 0L && currentMs < scaffoldState.nextPlacementMs) {
+        if (bridgeGuardState.nextPlacementMs > 0L && currentMs < bridgeGuardState.nextPlacementMs) {
             return;
         }
 
         for (BlockPos target : candidates) {
-            if (!canScaffoldPlaceAt(client.world, target) || !hasScaffoldDepth(client.world, target)) {
+            if (!canBridgeGuardPlaceAt(client.world, target) || !hasBridgeGuardDepth(client.world, target)) {
                 continue;
             }
 
-            BlockHitResult hit = findScaffoldFace(client.world, target, player);
+            BlockHitResult hit = findBridgeGuardFace(client.world, target, player);
 
             if (hit == null) {
                 continue;
@@ -686,7 +686,7 @@ public class BetterMovement {
 
             BlockPos neighbor = hit.getBlockPos();
 
-            if (!canScaffoldInteract(client, player, hand, target, neighbor)) {
+            if (!canBridgeGuardInteract(client, player, hand, target, neighbor)) {
                 continue;
             }
 
@@ -698,27 +698,27 @@ public class BetterMovement {
 
             player.swingHand(hand);
 
-            scaffoldState.active = true;
-            scaffoldState.lastPlacementMs = currentMs;
-            scaffoldState.nextPlacementMs = currentMs + calculateScaffoldDelayMs();
-            scaffoldLastPlacementTick = player.age;
+            bridgeGuardState.active = true;
+            bridgeGuardState.lastPlacementMs = currentMs;
+            bridgeGuardState.nextPlacementMs = currentMs + calculateBridgeGuardDelayMs();
+            bridgeGuardLastPlacementTick = player.age;
 
             if (forward > 0.0F && ThreadLocalRandom.current().nextInt(100) < 50) {
                 for (BlockPos secondCandidate : candidates) {
                     if (secondCandidate.equals(target)
-                        || !canScaffoldPlaceAt(client.world, secondCandidate)
-                        || !hasScaffoldDepth(client.world, secondCandidate)) {
+                        || !canBridgeGuardPlaceAt(client.world, secondCandidate)
+                        || !hasBridgeGuardDepth(client.world, secondCandidate)) {
                         continue;
                     }
 
-                    BlockHitResult secondCandidateHit = findScaffoldFace(client.world, secondCandidate, player);
+                    BlockHitResult secondCandidateHit = findBridgeGuardFace(client.world, secondCandidate, player);
 
-                    if (secondCandidateHit == null || !canScaffoldInteract(client, player, hand, secondCandidate, secondCandidateHit.getBlockPos())) {
+                    if (secondCandidateHit == null || !canBridgeGuardInteract(client, player, hand, secondCandidate, secondCandidateHit.getBlockPos())) {
                         continue;
                     }
 
-                    scaffoldState.secondTarget = secondCandidate.toImmutable();
-                    scaffoldState.secondPlacementMs = currentMs + calculateScaffoldDelayMs();
+                    bridgeGuardState.secondTarget = secondCandidate.toImmutable();
+                    bridgeGuardState.secondPlacementMs = currentMs + calculateBridgeGuardDelayMs();
 
                     break;
                 }
@@ -728,16 +728,7 @@ public class BetterMovement {
         }
     }
 
-    private void resetScaffoldPlacement() {
-        scaffoldState.active = false;
-        scaffoldState.sprint = false;
-
-        scaffoldState.nextPlacementMs = 0L;
-
-        scaffoldState.bridgeYInitialized = false;
-    }
-
-    private boolean canScaffoldInteract(MinecraftClient client, ClientPlayerEntity player, Hand hand, BlockPos target, BlockPos currentBelow) {
+    private boolean canBridgeGuardInteract(MinecraftClient client, ClientPlayerEntity player, Hand hand, BlockPos target, BlockPos currentBelow) {
         if (client == null
             || client.world == null
             || client.interactionManager == null
@@ -752,8 +743,8 @@ public class BetterMovement {
             || player.isTouchingWater()
             || player.isInLava()
             || !isEnabledInternal()
-            || blocked.scaffold
-            || !config.isBetterMovementScaffold()
+            || blocked.bridgeGuard
+            || !config.isBetterMovementBridgeGuard()
             || !client.options.useKey.isPressed()) {
 
             return false;
@@ -761,13 +752,13 @@ public class BetterMovement {
 
         ItemStack stack = hand == Hand.MAIN_HAND ? player.getMainHandStack() : player.getOffHandStack();
 
-        if (!isScaffoldStack(stack)
+        if (!isBridgeGuardStack(stack)
             || target == null
             || currentBelow == null
             || Math.abs(target.getX() - currentBelow.getX()) > 1
             || Math.abs(target.getZ() - currentBelow.getZ()) > 1
-            || !canScaffoldPlaceAt(client.world, target)
-            || !hasScaffoldDepth(client.world, target)) {
+            || !canBridgeGuardPlaceAt(client.world, target)
+            || !hasBridgeGuardDepth(client.world, target)) {
 
             return false;
         }
@@ -775,7 +766,7 @@ public class BetterMovement {
         return true;
     }
 
-    private boolean canScaffoldPlaceAt(World world, BlockPos pos) {
+    private boolean canBridgeGuardPlaceAt(World world, BlockPos pos) {
         if (world == null
             || pos == null
             || pos.getY() < world.getBottomY()
@@ -807,7 +798,7 @@ public class BetterMovement {
         return true;
     }
 
-    private boolean hasScaffoldDepth(World world, BlockPos target) {
+    private boolean hasBridgeGuardDepth(World world, BlockPos target) {
         if (world == null || target == null) {
             return false;
         }
@@ -842,7 +833,7 @@ public class BetterMovement {
         return true;
     }
 
-    private boolean isScaffoldStack(ItemStack stack) {
+    private boolean isBridgeGuardStack(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem item)) {
             return false;
         }
@@ -852,7 +843,7 @@ public class BetterMovement {
         return state.isFullCube(net.minecraft.world.EmptyBlockView.INSTANCE, BlockPos.ORIGIN);
     }
 
-    private BlockHitResult findScaffoldFace(World world, BlockPos target, ClientPlayerEntity player) {
+    private BlockHitResult findBridgeGuardFace(World world, BlockPos target, ClientPlayerEntity player) {
         if (world == null
             || target == null
             || player == null) {
@@ -866,9 +857,7 @@ public class BetterMovement {
         BlockHitResult nearest = null;
         double nearestDistance = Double.MAX_VALUE;
 
-
-
-        for (Direction offset : SCAFFOLD_DIRECTIONS) {
+        for (Direction offset : BRIDGE_GUARD_DIRECTIONS) {
             BlockPos neighbor = target.offset(offset);
 
             BlockState state = world.getBlockState(neighbor);
@@ -898,8 +887,8 @@ public class BetterMovement {
                 double maxY = neighbor.getY() + box.maxY;
                 double maxZ = neighbor.getZ() + box.maxZ;
 
-                for (double u : SCAFFOLD_SAMPLES) {
-                    for (double v : SCAFFOLD_SAMPLES) {
+                for (double u : BRIDGE_GUARD_SAMPLES) {
+                    for (double v : BRIDGE_GUARD_SAMPLES) {
                         double x;
                         double y;
                         double z;
@@ -960,15 +949,7 @@ public class BetterMovement {
                             -face.getOffsetZ() * 0.001D
                         );
 
-                        HitResult ray = world.raycast(
-                            new RaycastContext(
-                                eye,
-                                rayEnd,
-                                RaycastContext.ShapeType.OUTLINE,
-                                RaycastContext.FluidHandling.NONE,
-                                player
-                            )
-                        );
+                        HitResult ray = world.raycast(new RaycastContext(eye, rayEnd, RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, player));
 
                         if (!(ray instanceof BlockHitResult blockHit)
                             || !blockHit.getBlockPos().equals(neighbor)
@@ -1008,7 +989,7 @@ public class BetterMovement {
         return Math.max(1L, currentMs + delayMs);
     }
 
-    private long calculateScaffoldDelayMs() {
+    private long calculateBridgeGuardDelayMs() {
         int roll = ThreadLocalRandom.current().nextInt(100);
 
         if (roll < 60) {
@@ -1221,6 +1202,15 @@ public class BetterMovement {
         return address.contains("holyworld") || address.contains("funtime");
     }
 
+    private void resetBridgeGuardPlacement() {
+        bridgeGuardState.active = false;
+        bridgeGuardState.sprint = false;
+
+        bridgeGuardState.nextPlacementMs = 0L;
+
+        bridgeGuardState.bridgeYInitialized = false;
+    }
+
     private void resetAllMovementStates() {
         defaultState.delayUntilMs = 0L;
 
@@ -1246,10 +1236,10 @@ public class BetterMovement {
 
         waterSprintState.shiftIgnoreUntilTick = 0L;
 
-        resetScaffoldPlacement();
+        resetBridgeGuardPlacement();
 
-        scaffoldState.lastPlacementMs = 0L;
-        scaffoldLastPlacementTick = -100L;
+        bridgeGuardState.lastPlacementMs = 0L;
+        bridgeGuardLastPlacementTick = -100L;
 
         disableStairUp();
 

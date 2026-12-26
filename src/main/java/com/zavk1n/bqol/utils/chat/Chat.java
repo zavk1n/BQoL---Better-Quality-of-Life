@@ -2,14 +2,14 @@ package com.zavk1n.bqol.utils.chat;
 
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.mojang.brigadier.context.StringRange;
-
 import com.zavk1n.bqol.features.mine.funtime.FunTimeProcess;
 import com.zavk1n.bqol.features.mine.holyworld.HolyWorldProcess;
+import com.zavk1n.bqol.features.mine.faketime.FakeTimeProcess;
 import com.zavk1n.bqol.utils.serverchecker.ServerChecker;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ServerInfo;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
@@ -32,6 +32,7 @@ public final class Chat {
 
     private FunTimeProcess funTimeProcess;
     private HolyWorldProcess holyWorldProcess;
+    private FakeTimeProcess fakeTimeProcess;
 
     private static final String PREFIX = "[BQoL] ";
 
@@ -44,7 +45,7 @@ public final class Chat {
     );
 
     public static List<String> clickerModes() {
-        return List.of("LMB", "RMB", "eat", "drink", "jump", "stop");
+        return List.of("LMB", "RMB", "eat", "drink", "jump", "fish", "stop");
     }
 
     private static final int PREFIX_COLOR = 0xA099FF;
@@ -246,16 +247,35 @@ public final class Chat {
             return false;
         }
 
+        if (ServerChecker.isFakeTime()) {
+            if (args.length != 2) {
+                Chat.info(mc(), Text.literal("Использование: .minehelper <default/nether>").styled(style -> style.withColor(messageColor())));
+                return false;
+            }
+
+            FakeTimeProcess.Mode mode = FakeTimeProcess.Mode.from(args[1].strip());
+
+            if (mode == null) {
+                Chat.info(mc(), Text.literal("Доступные режимы: default, nether").styled(style -> style.withColor(messageColor())));
+                return false;
+            }
+
+            fakeTimeProcess.setAnalyzeMode(mode);
+            fakeTimeProcess.start(mode);
+
+            return false;
+        }
+
         Chat.info(mc(), Text.literal("Mine Helper доступен только на серверах из модулей Better Mine.").styled(style -> style.withColor(messageColor())));
         return false;
     }
 
     public static List<String> minehelperModes() {
-        if (ServerChecker.isHolyWorld()) {
+        if (ServerChecker.isHolyWorld() || ServerChecker.isFakeTime()) {
             return List.of("default", "nether");
         }
 
-        if (ServerChecker.isFunTime()) {
+        if (ServerChecker.isFunTime() || ServerChecker.isFillCube()) {
             return List.of("default");
         }
 

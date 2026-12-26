@@ -13,7 +13,7 @@ public abstract class Defaults extends Validate {
         this.betterMovementDefault = defaults.betterMovementDefault;
         this.betterMovementStairUp = defaults.betterMovementStairUp;
         this.betterMovementWaterSprint = defaults.betterMovementWaterSprint;
-        this.betterMovementScaffold = defaults.betterMovementScaffold;
+        this.betterMovementBridgeGuard = defaults.betterMovementBridgeGuard;
 
         /// Better RCT
         this.betterRCTEnabled = defaults.betterRCTEnabled;
@@ -70,15 +70,10 @@ public abstract class Defaults extends Validate {
         this.betterInteractAutoSigns = defaults.betterInteractAutoSigns;
         this.betterInteractAutoSignsText = defaults.betterInteractAutoSignsText;
         this.betterInteractSafeHarvest = defaults.betterInteractSafeHarvest;
+        this.betterInteractBoatItemView = defaults.betterInteractBoatItemView;
 
         /// Better Clicker
         this.betterClickerEnabled = defaults.betterClickerEnabled;
-
-        this.betterClickerRMB = defaults.betterClickerRMB;
-        this.betterClickerLMB = defaults.betterClickerLMB;
-        this.betterClickerEat = defaults.betterClickerEat;
-        this.betterClickerDrink = defaults.betterClickerDrink;
-        this.betterClickerJump = defaults.betterClickerJump;
 
         /// Better Gamma
         this.betterGammaEnabled = defaults.betterGammaEnabled;
@@ -116,12 +111,6 @@ public abstract class Defaults extends Validate {
 
         /// Better Zoom
         this.betterZoomEnabled = defaults.betterZoomEnabled;
-
-        /// Better TP
-        this.betterTPEnabled = defaults.betterTPEnabled;
-
-        this.betterTPAutoAccept = defaults.betterTPAutoAccept;
-        this.betterTPAutoDeny = defaults.betterTPAutoDeny;
 
         /// Better RRLS
         this.betterRRLSEnabled = defaults.betterRRLSEnabled;
@@ -378,6 +367,8 @@ public abstract class Defaults extends Validate {
         this.betterMineHolyWorldMineHelper = defaults.betterMineHolyWorldMineHelper;
         this.betterMineFunTime = defaults.betterMineFunTime;
         this.betterMineFunTimeMineHelper = defaults.betterMineFunTimeMineHelper;
+        this.betterMineFakeTime = defaults.betterMineFakeTime;
+        this.betterMineFakeTimeMineHelper = defaults.betterMineFakeTimeMineHelper;
 
         /// Better Anti Invisible
         this.betterAntiInvisibleEnabled = defaults.betterAntiInvisibleEnabled;

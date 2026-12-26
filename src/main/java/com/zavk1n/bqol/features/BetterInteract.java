@@ -3,6 +3,8 @@ package com.zavk1n.bqol.features;
 import com.zavk1n.bqol.BQoL;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.utils.liteapi.LiteApiManager;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.vehicle.AbstractBoatEntity;
 
 public class BetterInteract {
     private BetterInteract() {}
@@ -17,6 +19,7 @@ public class BetterInteract {
         boolean autoSigns;
         boolean antiSigns;
         boolean safeHarvest;
+        boolean boatItemView;
     }
 
     public static void initialize() {
@@ -77,12 +80,21 @@ public class BetterInteract {
         if (instance != null) instance.setSafeHarvestEnabledInternal(enabled);
     }
 
+    public static boolean isBoatItemViewEnabled() {
+        return instance != null && instance.isBoatItemViewEnabledInternal();
+    }
+
+    public static void setBoatItemViewEnabled(boolean enabled) {
+        if (instance != null) instance.setBoatItemViewEnabledInternal(enabled);
+    }
+
     private void refreshBlockedStatusInternal() {
         blocked.main = LiteApiManager.isFeatureBlocked("better_interact");
         blocked.clickThrough = LiteApiManager.isFeatureBlocked("better_interact_click_through");
         blocked.antiSigns = LiteApiManager.isFeatureBlocked("better_interact_anti_signs");
         blocked.autoSigns = LiteApiManager.isFeatureBlocked("better_interact_auto_signs");
         blocked.safeHarvest = LiteApiManager.isFeatureBlocked("better_interact_safe_harvest");
+        blocked.boatItemView = LiteApiManager.isFeatureBlocked("better_interact_boat_item_view");
     }
 
     private boolean isEnabledInternal() {
@@ -133,5 +145,27 @@ public class BetterInteract {
 
     private void setSafeHarvestEnabledInternal(boolean enabled) {
         config.setBetterInteractSafeHarvest(enabled);
+    }
+
+    private boolean isBoatItemViewEnabledInternal() {
+        return isEnabledInternal()
+            && config.isBetterInteractBoatItemView()
+            && !blocked.boatItemView;
+    }
+
+    private void setBoatItemViewEnabledInternal(boolean enabled) {
+        config.setBetterInteractBoatItemView(enabled);
+    }
+
+    public static boolean shouldShowBoatItemView() {
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (!isBoatItemViewEnabled()
+            || client.player == null
+            || !(client.player.getVehicle() instanceof AbstractBoatEntity boat)) {
+            return false;
+        }
+
+        return boat.getVelocity().horizontalLengthSquared() > 1.0E-6;
     }
 }

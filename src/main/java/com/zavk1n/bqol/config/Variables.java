@@ -11,15 +11,7 @@ public class Variables {
     public boolean betterMovementDefault = false;
     public boolean betterMovementStairUp = false;
     public boolean betterMovementWaterSprint = false;
-    public boolean betterMovementScaffold = false;
-
-    /// Better RCT
-    public boolean betterRCTEnabled = false;
-
-    public boolean betterRCTHolyWorld = false;
-    public boolean betterRCTReallyWorld = false;
-    public boolean betterRCTFillCube = false;
-    public boolean betterRCTFakeTime = false;
+    public boolean betterMovementBridgeGuard = false;
 
     /// Better Sounds
     public boolean betterSoundsEnabled = false;
@@ -68,15 +60,10 @@ public class Variables {
     public boolean betterInteractAutoSigns = false;
     public String betterInteractAutoSignsText = "";
     public boolean betterInteractSafeHarvest = false;
+    public boolean betterInteractBoatItemView = false;
 
     /// Better Clicker
     public boolean betterClickerEnabled = false;
-
-    public boolean betterClickerRMB = false;
-    public boolean betterClickerLMB = false;
-    public boolean betterClickerEat = false;
-    public boolean betterClickerDrink = false;
-    public boolean betterClickerJump = false;
 
     /// Better Gamma
     public boolean betterGammaEnabled = false;
@@ -113,14 +100,16 @@ public class Variables {
     public boolean betterChatKillMessage = false;
     public String betterChatKillMessageText = "";
 
+    /// Better RCT
+    public boolean betterRCTEnabled = false;
+
+    public boolean betterRCTHolyWorld = false;
+    public boolean betterRCTReallyWorld = false;
+    public boolean betterRCTFillCube = false;
+    public boolean betterRCTFakeTime = false;
+
     /// Better Zoom
     public boolean betterZoomEnabled = false;
-
-    /// Better TP
-    public boolean betterTPEnabled = false;
-
-    public boolean betterTPAutoAccept = false;
-    public boolean betterTPAutoDeny = false;
 
     /// Better RRLS
     public boolean betterRRLSEnabled = false;
@@ -383,6 +372,9 @@ public class Variables {
     public boolean betterMineHolyWorldMineHelper = false;
     public boolean betterMineFunTime = false;
     public boolean betterMineFunTimeMineHelper = false;
+    public boolean betterMineFakeTime = false;
+    public boolean betterMineFakeTimeMineHelper = false;
+
 
     /// Better Anti Invisible
     public boolean betterAntiInvisibleEnabled = false;

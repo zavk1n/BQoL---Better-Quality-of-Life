@@ -4,7 +4,7 @@ import com.zavk1n.bqol.features.*;
 
 import com.zavk1n.bqol.features.BetterAntiInvisible;
 import com.zavk1n.bqol.features.chat.BetterChat;
-import com.zavk1n.bqol.features.clicker.BetterClicker;
+import com.zavk1n.bqol.features.BetterClicker;
 import com.zavk1n.bqol.features.mine.BetterMine;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.features.spheres.BetterSpheres;
@@ -104,10 +104,6 @@ public enum FeatureRegistry {
     NO_RENDER(
         NoRender::initialize,
         NoRender::refreshBlockedStatus
-    ),
-    BETTER_TP(
-        BetterTP::initialize,
-        BetterTP::refreshBlockedStatus
     ),
     BETTER_TOTEMS(
         BetterTotems::initialize,

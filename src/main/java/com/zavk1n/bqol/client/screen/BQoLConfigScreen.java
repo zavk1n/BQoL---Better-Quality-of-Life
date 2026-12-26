@@ -3,7 +3,7 @@ package com.zavk1n.bqol.client.screen;
 import com.zavk1n.bqol.config.MainConfig;
 import com.zavk1n.bqol.features.BetterAntiInvisible;
 import com.zavk1n.bqol.features.chat.BetterChat;
-import com.zavk1n.bqol.features.clicker.BetterClicker;
+import com.zavk1n.bqol.features.BetterClicker;
 import com.zavk1n.bqol.features.rct.BetterRCT;
 import com.zavk1n.bqol.utils.binds.FeatureKeybindManager;
 import com.zavk1n.bqol.client.screen.featurescreen.*;
@@ -117,20 +117,21 @@ public class BQoLConfigScreen extends MainConfigScreen {
 
     public BQoLConfigScreen(Screen parent) {
         super(Text.literal("BQoL Configuration"), parent);
-
         this.parent = parent;
     }
 
     @Override
     protected void init() {
-        super.init();
+        float previousScrollOffset = scrollOffset;
+        float previousTargetScrollOffset = targetScrollOffset;
 
+        String previousSearch = searchField == null ? "" : searchField.getText();
+
+        super.init();
         clearChildren();
 
         featurePanels.clear();
         filteredPanels.clear();
-
-        resetScroll();
 
         boolean isConnected = client != null
             && client.world != null
@@ -139,48 +140,50 @@ public class BQoLConfigScreen extends MainConfigScreen {
         if (!isConnected) {
             addDrawableChild(ButtonWidget.builder(Text.literal("Not connected to server"), button -> {})
                 .dimensions(width / 2 - 100, height / 2 - 10, 200, 20)
-                .build()
-            );
-
+                .build());
             return;
         }
 
         createFeaturePanels();
         createFeatureButtons();
-        createSearchField();
+        createSearchField(previousSearch);
 
         applySearchFilter();
 
+        scrollOffset = MathHelper.clamp(previousScrollOffset, 0F, maxScroll);
+        targetScrollOffset = MathHelper.clamp(previousTargetScrollOffset, 0F, maxScroll);
+
         rebuildUI();
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"),
-                button -> {
-                config.save();
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> {
+            config.save();
 
-                if (client != null) {
-                    client.setScreen(parent);
-                }
-                })
-                .dimensions(width / 2 - 50, height - 40, 100, 25)
-                .build());
+            if (client != null) {
+                client.setScreen(parent);
+            }
+        })
 
+        .dimensions(width / 2 - 50, height - 40, 100, 25)
+        .build());
     }
 
-    private void createSearchField() {
+    private void createSearchField(String initialQuery) {
         int scrollbarX = getScrollbarX();
 
         int searchX = scrollbarX + SCROLLBAR_WIDTH + SEARCH_GAP_FROM_SCROLLBAR;
         int searchY = getContentTop();
 
-        searchField = new TextFieldWidget(textRenderer, searchX, searchY, SEARCH_WIDTH, SEARCH_HEIGHT, Text.literal("Search"));
-        searchField.setMaxLength(100);
+        searchField = new TextFieldWidget(textRenderer, searchX, searchY, SEARCH_WIDTH, SEARCH_HEIGHT,
+            Text.literal("Search")
+        );
 
+        searchField.setMaxLength(100);
         searchField.setPlaceholder(Text.literal("Search...")
             .styled(style -> style.withColor(0xFF888888))
         );
-        searchField.setChangedListener(query -> {
-            applySearchFilter();
-        });
+
+        searchField.setText(initialQuery);
+        searchField.setChangedListener(query -> applySearchFilter());
 
         addDrawableChild(searchField);
     }
@@ -192,8 +195,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_movement",
                 config.isBetterMovementEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -203,8 +205,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_interact",
                 config.isBetterInteractEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -214,8 +215,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_clicker",
                 config.isBetterClickerEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -225,8 +225,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_gamma",
                 config.isBetterGammaEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -236,8 +235,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_hurt_cam",
                 config.isBetterHurtCamEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -247,8 +245,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_third_person",
                 config.isBetterThirdPersonEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -258,8 +255,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_rrls",
                 config.isBetterRRLSEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -269,8 +265,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_holograms",
                 config.isBetterHologramsEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -280,8 +275,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_sounds",
                 config.isBetterSoundsEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -291,8 +285,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_tnt",
                 config.isBetterTntEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -302,8 +295,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_chat",
                 config.isBetterChatEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -313,8 +305,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_zoom",
                 config.isBetterZoomEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -324,8 +315,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_prefixes",
                 config.isBetterPrefixesEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -335,8 +325,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_durability",
                 config.isBetterDurabilityEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -346,8 +335,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_hit_color",
                 config.isBetterHitColorEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -357,8 +345,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_hitboxes",
                 config.isBetterHitboxesEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -368,8 +355,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_sky",
                 config.isBetterSkyEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -379,8 +365,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_particles",
                 config.isBetterParticlesEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -390,8 +375,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_liquid",
                 config.isBetterLiquidEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -401,8 +385,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_fog",
                 config.isBetterFogEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -412,8 +395,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_health",
                 config.isBetterHealthEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -423,19 +405,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "no_render",
                 config.isNoRenderEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
-            )
-        );
-
-        featurePanels.add(new FeaturePanel(
-                "Better TP",
-                "Automatic scripts for /tp.",
-                "better_tp",
-                config.isBetterTPEnabled(),
-                getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -445,8 +415,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_totems",
                 config.isBetterTotemsEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -456,8 +425,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_spheres",
                 config.isBetterSpheresEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -467,8 +435,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_rct",
                 config.isBetterRCTEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -478,8 +445,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_mine",
                 config.isBetterMineEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                true
+                PANEL_START_Y, true
             )
         );
 
@@ -489,8 +455,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_anti_invisible",
                 config.isBetterAntiInvisibleEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -500,8 +465,7 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 "better_hit_counter",
                 config.isBetterHitCounterEnabled(),
                 getTextColumnX(),
-                PANEL_START_Y,
-                false
+                PANEL_START_Y, false
             )
         );
 
@@ -646,7 +610,6 @@ public class BQoLConfigScreen extends MainConfigScreen {
             case "better_fog" -> client.setScreen(new FogConfigScreen(this));
             case "better_health" -> client.setScreen(new HealthConfigScreen(this));
             case "no_render" -> client.setScreen(new NoRenderConfigScreen(this));
-            case "better_tp" -> client.setScreen(new TPConfigScreen(this));
             case "better_totems" -> client.setScreen(new TotemsConfigScreen(this));
             case "better_spheres" -> client.setScreen(new SpheresConfigScreen(this));
             case "better_rct" -> client.setScreen(new RCTConfigScreen(this));
@@ -679,7 +642,6 @@ public class BQoLConfigScreen extends MainConfigScreen {
             case "better_liquid" -> "better_liquid";
             case "better_health" -> "better_health";
             case "no_render" -> "no_render";
-            case "better_tp" -> "better_tp";
             case "better_totems" -> "better_totems";
             case "better_spheres" -> "better_spheres";
             case "better_rct" -> "better_rct";
@@ -866,12 +828,6 @@ public class BQoLConfigScreen extends MainConfigScreen {
                 panel.enabled = !panel.enabled;
                 config.setNoRenderEnabled(panel.enabled);
                 NoRender.setEnabled(panel.enabled);
-            }
-
-            case "better_tp" -> {
-                panel.enabled = !panel.enabled;
-                config.setBetterTPEnabled(panel.enabled);
-                BetterTP.setEnabled(panel.enabled);
             }
 
             case "better_totems" -> {

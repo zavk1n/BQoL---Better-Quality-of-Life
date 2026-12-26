@@ -61,14 +61,14 @@ public class HolyWorldProcess {
     }
 
     private enum Rarity {
-        DEFAULT("Обычная", 1),
-        EPIC("Эпическая", 2),
-        LEGENDARY("Легендарная", 3);
+        DEFAULT("Обычная", 1.3D),
+        EPIC("Эпическая", 2.2D),
+        LEGENDARY("Легендарная", 3.0D);
 
         private final String name;
-        private final int score;
+        private final double score;
 
-        Rarity(String name, int score) {
+        Rarity(String name, double score) {
             this.name = name;
             this.score = score;
         }
@@ -77,7 +77,7 @@ public class HolyWorldProcess {
             return name;
         }
 
-        public int getScore() {
+        public double getScore() {
             return score;
         }
     }
@@ -92,19 +92,19 @@ public class HolyWorldProcess {
         Rarity rarity,
         int timeSeconds,
         double competitionScore,
-        int filledScore,
-        int rarityScore,
+        double filledScore,
+        double rarityScore,
         double timeScore,
         double score
     ) {}
 
     private static final int PLAYER_X1 = -257;
-    private static final int PLAYER_Y1 = 60;
-    private static final int PLAYER_Z1 = -321;
+    private static final int PLAYER_Y1 = 63;
+    private static final int PLAYER_Z1 = -330;
 
-    private static final int PLAYER_X2 = -326;
-    private static final int PLAYER_Y2 = 42;
-    private static final int PLAYER_Z2 = -237;
+    private static final int PLAYER_X2 = -333;
+    private static final int PLAYER_Y2 = 43;
+    private static final int PLAYER_Z2 = -233;
 
     private static final int DEFAULT_FILL_X1 = -277;
     private static final int DEFAULT_FILL_Y1 = 43;
@@ -116,18 +116,18 @@ public class HolyWorldProcess {
 
     private static final int NETHER_FILL_X1 = -277;
     private static final int NETHER_FILL_Y1 = 46;
-    private static final int NETHER_FILL_Z1 = -301;
+    private static final int NETHER_FILL_Z1 = -281;
 
     private static final int NETHER_FILL_X2 = -297;
     private static final int NETHER_FILL_Y2 = 55;
-    private static final int NETHER_FILL_Z2 = -281;
+    private static final int NETHER_FILL_Z2 = -301;
 
-    private static final double DEFAULT_HOLOGRAM_X = -280.0D;
-    private static final double DEFAULT_HOLOGRAM_Y = 55.0D;
-    private static final double DEFAULT_HOLOGRAM_Z = -269.0D;
+    private static final double DEFAULT_HOLOGRAM_X = -281.0D;
+    private static final double DEFAULT_HOLOGRAM_Y = 56.0D;
+    private static final double DEFAULT_HOLOGRAM_Z = -267.0D;
 
     private static final double NETHER_HOLOGRAM_X = -280.0D;
-    private static final double NETHER_HOLOGRAM_Y = 55.0D;
+    private static final double NETHER_HOLOGRAM_Y = 56.0D;
     private static final double NETHER_HOLOGRAM_Z = -284.0D;
 
     private static final double HOLOGRAM_RADIUS = 2.5D;
@@ -164,13 +164,16 @@ public class HolyWorldProcess {
     private static final String CURRENT_MINE_LABEL = normalize("Текущая шахта:");
     private static final Comparator<HologramLine> HOLOGRAM_LINE_ORDER = Comparator.comparingDouble(HologramLine::y).reversed();
 
+    private static final int MAX_TIME_SECONDS = 480;
+    private static final int PEAK_TIME_SECONDS = 300;
+
     private static final Pattern TIME_PATTERN = Pattern.compile(
         "(\\d+)\\s*мин\\.?\\s*(\\d+)\\s*сек\\.?",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
     private static final Pattern DEFAULT_MINE_PATTERN = Pattern.compile(
-        "^(?:шахта\\s*)?(обычная|эпическая|легендарная)$",
+        "^(?:(?:шахта\\s*)|(?:(?:ад|энд)\\s*-\\s*))?(обычная|эпическая|легендарная)$",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
@@ -273,22 +276,7 @@ public class HolyWorldProcess {
             return;
         }
 
-        int players = countNetheritePickaxePlayers(mc);
-
         double filledPercent = getFilledPercent(mc);
-
-        if (filledPercent <= 0.0D) {
-            showZeroResult(mc, "Mine Helper: Заполненность 0% — 0/10.");
-            return;
-        }
-
-        if (players >= 15) {
-            showZeroResult(mc, "Mine Helper: Слишком много игроков (" + players + ") — 0/10.");
-            return;
-        }
-
-        int filledScore = getFilledScore(filledPercent);
-
         MineData mine = readMineHologram(mc);
 
         if (mine == null) {
@@ -311,44 +299,49 @@ public class HolyWorldProcess {
 
         int timeSeconds = mine.time().totalSeconds();
 
-        double competitionScore = getCompetitionScore(players);
-        int rarityScore = mine.rarity().getScore();
-        double timeScore = getTimeScore(timeSeconds);
-
-        double timeMultiplier;
-
-        if (timeSeconds < 15) {
-            timeMultiplier = 1.0D / 3.0D;
-        } else if (timeSeconds < 30) {
-            timeMultiplier = 1.0D / 2.0D;
-        } else {
-            timeMultiplier = 1.0D;
+        if (timeSeconds <= 0 || timeSeconds > MAX_TIME_SECONDS) {
+            showZeroResult(mc, "Mine Helper: время шахты превышает ограничение 8 минут — 0/10.");
+            return;
         }
 
-        double fillMultiplier;
-
-        if (filledPercent < 20.0D) {
-            fillMultiplier = 1.0D / 3.0D;
-        } else if (filledPercent < 50.0D) {
-            fillMultiplier = 1.0D / 2.0D;
-        } else {
-            fillMultiplier = 1.0D;
+        if (filledPercent < 8.0D) {
+            showZeroResult(mc, "Mine Helper: заполненность меньше 8% — 0/10.");
+            return;
         }
 
-        double finalMultiplier = timeMultiplier * fillMultiplier;
+        int players = countNetheritePickaxePlayers(mc);
 
-        competitionScore *= finalMultiplier;
-        rarityScore = (int) Math.round(rarityScore * finalMultiplier);
+        if (players > 6) {
+            showZeroResult(mc, "Mine Helper: слишком много игроков (" + players + ") — 0/10.");
+            return;
+        }
 
-        double score = competitionScore + filledScore + rarityScore + timeScore;
+        double timeFactor = getTimeFactor(timeSeconds);
+        double rawFilledScore = getFilledScore(filledPercent);
+        double rawCompetitionScore = getCompetitionScore(players);
 
-        score = Math.max(0.0D, Math.min(10.0D, score));
-        score = Math.round(score * 10.0D) / 10.0D;
+        double filledFactor = Math.max(0.0D, Math.min(1.0D, rawFilledScore / 3.0D));
+        double filledScore = roundScore(rawFilledScore * timeFactor);
+        double competitionScore = roundScore(rawCompetitionScore * timeFactor);
+        double timeScore = roundScore(3.0D * timeFactor);
+        double rarityScore = roundScore(mine.rarity().getScore() * timeFactor * filledFactor);
 
-        AnalysisResult result = new AnalysisResult(players, filledPercent, mine.rarity(), timeSeconds, competitionScore, filledScore, rarityScore, timeScore, score);
+        double score = roundScore(Math.min(10.0D,
+            rarityScore + filledScore + competitionScore + timeScore));
+
+        AnalysisResult result = new AnalysisResult(
+            players,
+            filledPercent,
+            mine.rarity(),
+            timeSeconds,
+            competitionScore,
+            filledScore,
+            rarityScore,
+            timeScore,
+            score
+        );
 
         showResult(mc, result);
-
         state = State.SHOWING_RESULT;
         stateTicks = 0;
     }
@@ -422,21 +415,11 @@ public class HolyWorldProcess {
     }
 
     private double getCompetitionScore(int players) {
-        if (players >= 8) {
+        if (players < 0 || players > 6) {
             return 0.0D;
         }
 
-        return switch (players) {
-            case 0 -> 2.0D;
-            case 1 -> 1.8D;
-            case 2 -> 1.5D;
-            case 3 -> 1.4D;
-            case 4 -> 1.3D;
-            case 5 -> 1.2D;
-            case 6 -> 1.1D;
-            case 7 -> 1.0D;
-            default -> 0.0D;
-        };
+        return 1.0D - (players / 6.0D);
     }
 
     private double getFilledPercent(MinecraftClient mc) {
@@ -483,16 +466,12 @@ public class HolyWorldProcess {
         return total == 0L ? 0.0D : (double) filled / total;
     }
 
-    private int getFilledScore(double percent) {
-        if (percent < 33.0D) {
-            return 1;
+    private double getFilledScore(double percent) {
+        if (percent < 8.0D) {
+            return 0.0D;
         }
 
-        if (percent < 66.0D) {
-            return 2;
-        }
-
-        return 3;
+        return Math.min(3.0D, ((percent - 8.0D) / 92.0D) * 3.0D);
     }
 
     private MineData readMineHologram(MinecraftClient mc) {
@@ -535,26 +514,31 @@ public class HolyWorldProcess {
     }
 
     private List<HologramLine> findHologramLines(MinecraftClient mc) {
-        if (mc.world == null || mc.player == null) {
-            return List.of();
-        }
-
-        if (!isPlayerInsideBigCube(mc.player)) {
+        if (mc.world == null || mc.player == null || !isPlayerInsideBigCube(mc.player)) {
             return List.of();
         }
 
         Box box = analyzeMode == Mode.DEFAULT ? DEFAULT_HOLOGRAM_BOX : NETHER_HOLOGRAM_BOX;
-
         List<HologramLine> result = new ArrayList<>();
 
         for (Entity entity : mc.world.getOtherEntities(null, box)) {
-            String text = getEntityText(entity);
+            if (!(entity instanceof DisplayEntity.TextDisplayEntity)
+                && !(entity instanceof ArmorStandEntity)) {
+                continue;
+            }
 
+            String text = getEntityText(entity);
             if (text == null || text.isBlank()) {
                 continue;
             }
 
-            result.add(new HologramLine(text, entity.getY()));
+            String[] textLines = text.split("\\R");
+            for (int i = 0; i < textLines.length; i++) {
+                String line = textLines[i].trim();
+                if (!line.isEmpty()) {
+                    result.add(new HologramLine(line, entity.getY() - i * 0.001D));
+                }
+            }
         }
 
         return result;
@@ -630,19 +614,16 @@ public class HolyWorldProcess {
         }
     }
 
-    private double getTimeScore(int seconds) {
-        if (seconds < 30) {
+    private double getTimeFactor(int seconds) {
+        if (seconds <= 0 || seconds > MAX_TIME_SECONDS) {
             return 0.0D;
         }
 
-        if (seconds >= 120) {
-            return 2.0D;
+        if (seconds < PEAK_TIME_SECONDS) {
+            return seconds / (double) PEAK_TIME_SECONDS;
         }
 
-        double progress = (seconds - 30) / 90.0D;
-        double score = 1.0D + progress;
-
-        return Math.round(score * 10.0D) / 10.0D;
+        return 1.0D;
     }
 
     private void showResult(MinecraftClient mc, AnalysisResult result) {
@@ -674,9 +655,13 @@ public class HolyWorldProcess {
         }
 
         Chat.info(mc, coloredMessage(String.format(Locale.US, "Игроки с незеритовой киркой: %d | %.1f балл.", result.players(), result.competitionScore()), color));
-        Chat.info(mc, coloredMessage(String.format(Locale.US, "Заполненность: %.1f%% | %d балл.", result.filledPercent(), result.filledScore()), color));
-        Chat.info(mc, coloredMessage("Редкость: " + result.rarity().getName() + " | " + result.rarityScore() + " балл.", color));
+        Chat.info(mc, coloredMessage(String.format(Locale.US, "Заполненность: %.1f%% | %.1f балл.", result.filledPercent(), result.filledScore()), color));
+        Chat.info(mc, coloredMessage(String.format(Locale.US, "Редкость: %s | %.1f балл.", result.rarity().getName(), result.rarityScore()), color));
         Chat.info(mc, coloredMessage(String.format(Locale.US, "Время: %s | %.1f балл.", formatTime(result.timeSeconds()), result.timeScore()), color));
+    }
+
+    private double roundScore(double score) {
+        return Math.round(score * 10.0D) / 10.0D;
     }
 
     private int getScoreColor(double score) {
@@ -718,10 +703,8 @@ public class HolyWorldProcess {
             return "";
         }
 
-        return WHITESPACE_PATTERN.matcher(
-                COLOR_CODE_PATTERN.matcher(text).replaceAll("")
-                    .replace('\u00A0', ' ')
-            )
+        return WHITESPACE_PATTERN.matcher(COLOR_CODE_PATTERN.matcher(text).replaceAll("")
+                .replace('\u00A0', ' '))
             .replaceAll(" ")
             .trim()
             .toLowerCase(Locale.ROOT);

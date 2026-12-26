@@ -14,8 +14,8 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterMovementStairUp(boolean enabled) { this.betterMovementStairUp = enabled; save(); }
     public boolean isBetterMovementWaterSprint() { return betterMovementWaterSprint; }
     public void setBetterMovementWaterSprint(boolean enabled) { this.betterMovementWaterSprint = enabled; save(); }
-    public boolean isBetterMovementScaffold() { return betterMovementScaffold; }
-    public void setBetterMovementScaffold(boolean enabled) { this.betterMovementScaffold = enabled; save(); }
+    public boolean isBetterMovementBridgeGuard() { return betterMovementBridgeGuard; }
+    public void setBetterMovementBridgeGuard(boolean enabled) { this.betterMovementBridgeGuard = enabled; save(); }
 
     /// Better RCT
     public boolean isBetterRCTEnabled() { return betterRCTEnabled; }
@@ -121,22 +121,12 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterInteractAntiSigns(boolean enabled) { this.betterInteractAntiSigns = enabled; save(); }
     public boolean isBetterInteractSafeHarvest() { return betterInteractSafeHarvest; }
     public void setBetterInteractSafeHarvest(boolean enabled) { this.betterInteractSafeHarvest = enabled; save(); }
+    public boolean isBetterInteractBoatItemView() { return betterInteractBoatItemView; }
+    public void setBetterInteractBoatItemView(boolean enabled) { this.betterInteractBoatItemView = enabled; save(); }
 
     /// Better Clicker
     public boolean isBetterClickerEnabled() { return betterClickerEnabled; }
     public void setBetterClickerEnabled(boolean enabled) { this.betterClickerEnabled = enabled; save(); }
-
-    public boolean isBetterClickerRMB() { return betterClickerRMB; }
-    public void setBetterClickerRMB(boolean enabled) { this.betterClickerRMB = enabled; save(); }
-    public boolean isBetterClickerLMB() { return betterClickerLMB; }
-    public void setBetterClickerLMB(boolean enabled) { this.betterClickerLMB = enabled; save(); }
-    public boolean isBetterClickerEat() { return betterClickerEat; }
-    public void setBetterClickerEat(boolean enabled) { this.betterClickerEat = enabled; save(); }
-    public boolean isBetterClickerDrink() { return betterClickerDrink; }
-    public void setBetterClickerDrink(boolean enabled) { this.betterClickerDrink = enabled; save(); }
-    public boolean isBetterClickerJump() { return betterClickerJump; }
-    public void setBetterClickerJump(boolean enabled) { this.betterClickerJump = enabled; save(); }
-
 
     /// Better Gamma
     public boolean isBetterGammaEnabled() { return betterGammaEnabled; }
@@ -199,27 +189,6 @@ public abstract class GettersSettersETC extends Variables {
     /// Better Zoom
     public boolean isBetterZoomEnabled() { return betterZoomEnabled; }
     public void setBetterZoomEnabled(boolean enabled) { this.betterZoomEnabled = enabled; save(); }
-
-    /// Better TP
-    public boolean isBetterTPEnabled() { return betterTPEnabled; }
-    public void setBetterTPEnabled(boolean enabled) { this.betterTPEnabled = enabled; save(); }
-
-    public boolean isBetterTPAutoAccept() { return betterTPAutoAccept; }
-    public void setBetterTPAutoAccept(boolean enabled) {
-        this.betterTPAutoAccept = enabled;
-        if (enabled) {
-            this.betterTPAutoDeny = false;
-        }
-        save();
-    }
-    public boolean isBetterTPAutoDeny() { return betterTPAutoDeny; }
-    public void setBetterTPAutoDeny(boolean enabled) {
-        this.betterTPAutoDeny = enabled;
-        if (enabled) {
-            this.betterTPAutoAccept = false;
-        }
-        save();
-    }
 
     /// Better RRLS
     public boolean isBetterRRLSEnabled() { return betterRRLSEnabled; }
@@ -632,6 +601,12 @@ public abstract class GettersSettersETC extends Variables {
     public void setBetterMineFunTimeEnabled(boolean enabled) { this.betterMineFunTime = enabled; save(); }
     public boolean isFunTimeMineHelperEnabled() { return betterMineFunTimeMineHelper; }
     public void setFunTimeMineHelperEnabled(boolean enabled) { this.betterMineFunTimeMineHelper = enabled; save(); }
+
+    public boolean isBetterMineFakeTimeEnabled() { return betterMineFakeTime; }
+    public void setBetterMineFakeTimeEnabled(boolean enabled) { this.betterMineFakeTime = enabled; save(); }
+    public boolean isFakeTimeMineHelperEnabled() { return betterMineFakeTimeMineHelper; }
+    public void setFakeTimeMineHelperEnabled(boolean enabled) { this.betterMineFakeTimeMineHelper = enabled; save(); }
+
 
     /// Better Anti Invisible
     public boolean isBetterAntiInvisibleEnabled() { return betterAntiInvisibleEnabled; }

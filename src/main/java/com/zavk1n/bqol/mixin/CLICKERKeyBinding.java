@@ -1,6 +1,6 @@
 package com.zavk1n.bqol.mixin;
 
-import com.zavk1n.bqol.features.clicker.BetterClicker;
+import com.zavk1n.bqol.features.BetterClicker;
 
 import net.minecraft.client.option.KeyBinding;
 

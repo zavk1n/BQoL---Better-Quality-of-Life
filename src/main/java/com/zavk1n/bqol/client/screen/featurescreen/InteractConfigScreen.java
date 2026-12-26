@@ -11,7 +11,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class InteractConfigScreen extends MainConfigScreen{
-    private ButtonWidget clickThroughBtn, antiSignsBtn, autoSignsBtn, safeHarvestBtn;
+    private ButtonWidget clickThroughBtn, antiSignsBtn, autoSignsBtn, safeHarvestBtn, boatItemViewBtn;
     private TextFieldWidget autoSignsTextField;
 
     private static final int BUTTON_WIDTH = 80, BUTTON_HEIGHT = 25, SPACING = 45;
@@ -40,6 +40,7 @@ public class InteractConfigScreen extends MainConfigScreen{
         autoSignsBtn = null;
         autoSignsTextField = null;
         safeHarvestBtn = null;
+        boatItemViewBtn = null;
 
         int rightX = width / 2 + 50;
         int y = 60;
@@ -120,6 +121,23 @@ public class InteractConfigScreen extends MainConfigScreen{
                 .build();
 
             addDrawableChild(safeHarvestBtn);
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_interact_boat_item_view")) {
+            boatItemViewBtn = ButtonWidget.builder(
+                    Text.literal(config.isBetterInteractBoatItemView() ? "Enabled" : "Disabled"),
+                    button -> {
+                        boolean state = !config.isBetterInteractBoatItemView();
+                        config.setBetterInteractBoatItemView(state);
+                        changed = true;
+                        updateButton(boatItemViewBtn, state);
+                        save();
+                    })
+                .dimensions(rightX, y - 3, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+
+            addDrawableChild(boatItemViewBtn);
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Back"), button -> close())
@@ -145,6 +163,10 @@ public class InteractConfigScreen extends MainConfigScreen{
 
         if (safeHarvestBtn != null) {
             updateButton(safeHarvestBtn, config.isBetterInteractSafeHarvest());
+        }
+
+        if (boatItemViewBtn != null) {
+            updateButton(boatItemViewBtn, config.isBetterInteractBoatItemView());
         }
     }
 
@@ -188,6 +210,14 @@ public class InteractConfigScreen extends MainConfigScreen{
             renderLabel(context, leftX, y, mouseX, mouseY,
                 "Safe Harvest",
                 "Eliminates possibility of crop breaking."
+            );
+            y += SPACING;
+        }
+
+        if (!LiteApiManager.isFeatureBlocked("better_interact_boat_item_view")) {
+            renderLabel(context, leftX, y, mouseX, mouseY,
+                "Boat Item View",
+                "Allows you to see objects in your hand while in a boat."
             );
         }
     }

@@ -3,7 +3,9 @@ package com.zavk1n.bqol.mixin;
 import com.zavk1n.bqol.features.BetterInteract;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
+import net.minecraft.block.NetherWartBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.util.math.BlockPos;
@@ -42,6 +44,6 @@ public abstract class INTERACTSafeHarvest {
 
         BlockState state = client.world.getBlockState(pos);
 
-        return state.getBlock() instanceof CropBlock crop && !crop.isMature(state);
+        return (state.getBlock() instanceof CropBlock crop && !crop.isMature(state)) || (state.isOf(Blocks.NETHER_WART) && state.get(NetherWartBlock.AGE) < 3);
     }
 }
